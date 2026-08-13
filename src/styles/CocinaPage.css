@@ -1,0 +1,187 @@
+/* src/styles/CocinaPage.css */
+.cocina-container {
+  padding: 10px;
+}
+
+.cocina-container h2 {
+  color: #1e293b;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.pedidos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.pedido-card {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pedido-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+}
+
+.pedido-header {
+  background: #0f172a;
+  color: white;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pedido-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.pedido-hora {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.pedido-body {
+  padding: 18px;
+  flex: 1;
+}
+
+.lista-items-cocina {
+  list-style-type: none;
+  padding: 0;
+  margin: 0 0 15px 0;
+}
+
+.item-cocina-fila {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.item-cocina-fila:last-child {
+  border-bottom: none;
+}
+
+/* Insignia de cantidad destacada para evitar confusiones */
+.item-cantidad-badge {
+  background: #17336b;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+  margin-right: 12px;
+  min-width: 32px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+.item-nombre {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.pedido-nota {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-left: 5px solid #e11d48;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #9f1239;
+  margin: 10px 0 0 0;
+  font-weight: 500;
+}
+
+.pedido-footer {
+  padding: 14px 18px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.estado-badge {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 6px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+}
+
+.estado-badge.pendiente {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.estado-badge.preparando {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.estado-badge.listo {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.btn-accion-cocina {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  color: white;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-accion-cocina:active {
+  transform: scale(0.98);
+}
+
+.btn-accion-cocina.preparar {
+  background: #0284c7;
+}
+.btn-accion-cocina.preparar:hover {
+  background: #0369a1;
+}
+
+.btn-accion-cocina.completar {
+  background: #16a34a;
+}
+.btn-accion-cocina.completar:hover {
+  background: #15803d;
+}
+
+.sin-pedidos {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #7688a1;
+  padding: 50px;
+  font-size: 16px;
+  background: white;
+  border-radius: 12px;
+  border: 2px dashed #cbd5e1;
+}

@@ -1,0 +1,125 @@
+/* src/styles/HistorialComandasPage.css */
+.historial-container {
+  padding: 10px;
+}
+
+.historial-container h2 {
+  color: #1e293b;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.historial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.historial-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.historial-header {
+  background: #334155;
+  color: white;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.historial-header h4 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.historial-body {
+  padding: 15px;
+  flex: 1;
+}
+
+.lista-items-historial {
+  list-style-type: none;
+  padding: 0;
+  margin: 0 0 12px 0;
+}
+
+.item-historial-fila {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 14px;
+  color: #334155;
+}
+
+.item-historial-badge {
+  background: #64748b;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-right: 10px;
+}
+
+.historial-tiempos {
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.historial-footer {
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.badge-estado-historial {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.badge-estado-historial.pendiente {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-estado-historial.preparando {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-estado-historial.listo {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.sin-historial {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #64748b;
+  padding: 40px;
+  font-size: 16px;
+  background: white;
+  border-radius: 12px;
+  border: 2px dashed #cbd5e1;
+}
