@@ -1,5 +1,5 @@
 export const cevicehes = [
-  { id: 1, name: "Ceviche de pescado", description: "", price: 6.99, img: "/public/imagenes/ceviche-1.jpg" },
+  { id: 1, name: "Ceviche de pescado", price: 6.99 },
   { id: 2, name: "Ceviche de pateburro", price: 6.99 },
   { id: 3, name: "Ceviche de camaron", price: 6.99 },
   { id: 4, name: "Ceviche de calamar", price: 7.99 },
@@ -96,8 +96,22 @@ export const bebidas = [
   { id: 3, name: "Cerveza", price: 3.99 }
 ];
 
+export const porciones = [
+  { id: 1, name: 'Porcion de Arroz', price: 1.00, icon: '🍚' },
+  { id: 2, name: 'Pircion de Menestra', price: 1.00, icon: '🍲' },
+  { id: 3, name: 'Procion de Arroz y Menestra', price: 1.00, icon: '🍲' },
+  { id: 4, name: 'Porcion de Patacones', price: 1.00, icon: '🍌' },
+  { id: 5, name: 'Procion de Patacon con queso', price: 1.00, icon: '🍲' },
+  { id: 6, name: 'Porcion de Maduro', price: 1.00, icon: '🍠' },
+  { id: 7, name: 'Porcion de Ensalada', price: 1.00, icon: '🥗' },
+  { id: 8, name: 'Porcion de Aguacate', price: 1.00, icon: '🥑' },
+  { id: 9, name: 'Porcion de Ensalada de Aguacate', price: 1.00, icon: '🥑' },
+  { id: 10, name: 'Porcion de Limón', price: 1.00, icon: '🍋' },
+];
+
 // Menú completo agrupado para las vistas
 export const MENU_COMPLETO = {
+  Porciones: porciones,
   Ceviches: cevicehes,
   Encocados: encocados,
   "Al Ajillo": al_ajillo,

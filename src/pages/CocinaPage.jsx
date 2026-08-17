@@ -3,10 +3,21 @@ import React from 'react';
 import { usePedidos } from '../context/PedidosContext';
 import '../styles/CocinaPage.css';
 
+// Diccionario local para mostrar los nombres legibles de los acompañamientos
+const NOMBRES_ACOMPANAMIENTOS = {
+  arroz: 'Arroz',
+  menestra: 'Menestra',
+  patacones: 'Patacones',
+  maduro: 'Maduro',
+  ensalada: 'Ensalada',
+  aguacate: 'Aguacate',
+  limon: 'Limón'
+};
+
 export default function CocinaPage() {
-  const {pedidos, onActualizarEstado} = usePedidos();
-  // FILTRO CLAVE: Solo mostramos en cocina los pedidos que NO estén listos
-  // (es decir, los 'Pendiente' y 'Preparando'). Los 'Listo' se ocultan de aquí.
+  const { pedidos, onActualizarEstado } = usePedidos();
+
+  // Filtramos solo los pedidos que no estén listos
   const pedidosActivosCocina = pedidos.filter(
     (pedido) => pedido.estado !== 'Listo'
   );
@@ -15,7 +26,6 @@ export default function CocinaPage() {
     if (pedido.estado === 'Pendiente') {
       onActualizarEstado(pedido.id, 'Preparando');
     } else if (pedido.estado === 'Preparando') {
-      // Al marcar como listo, guardamos el timestamp para el historial
       onActualizarEstado(pedido.id, 'Listo', Date.now());
     }
   };
@@ -39,17 +49,49 @@ export default function CocinaPage() {
 
               <div className="pedido-body">
                 <ul className="lista-items-cocina">
-                  {pedido.items.map((item, index) => (
-                    <li key={index} className="item-cocina-fila">
-                      <span className="item-cantidad-badge">{item.quantity}x</span>
-                      <span className="item-nombre">{item.name}</span>
-                    </li>
-                  ))}
+                  {pedido.items.map((item, index) => {
+                    const aceptaAcoms = item.aceptaAcompañamientos;
+                    const esConTodo = item.modoTodo;
+                    const acompaniamientosActivos = aceptaAcoms && item.acompaniamientos 
+                      ? Object.entries(item.acompaniamientos)
+                          .filter(([_, activo]) => activo)
+                          .map(([key]) => NOMBRES_ACOMPANAMIENTOS[key] || key)
+                      : [];
+
+                    return (
+                      <li key={index} className="item-cocina-fila" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                        <div className="item-main-info" style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                          <span className="item-cantidad-badge">{item.quantity}x</span>
+                          <span className="item-nombre" style={{ fontWeight: '600' }}>{item.name}</span>
+                        </div>
+
+                        {/* Detalle de acompañamientos para el cocinero (solo si acepta) */}
+                        {aceptaAcoms && (
+                          <div className="item-acompaniamientos-cocina" style={{ fontSize: '12px', paddingLeft: '28px' }}>
+                            {esConTodo ? (
+                              <span className="badge-kds-con-todo" style={{ color: '#F24405', fontWeight: 'bold' }}>✨ Con Todo (Arroz, Menestra, etc.)</span>
+                            ) : (
+                              <span className="badge-kds-personalizado" style={{ color: '#64748b' }}>
+                                🥗 Acompañamientos: {acompaniamientosActivos.length > 0 ? acompaniamientosActivos.join(', ') : 'Ninguno'}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Mostrar la nota específica de este plato si el mesero la ingresó */}
+                        {item.notaItem && (
+                          <div style={{ fontSize: '12px', color: '#dc2626', background: '#fef2f2', padding: '3px 8px', borderRadius: '4px', marginLeft: '28px', marginTop: '2px', width: 'calc(100% - 28px)', boxSizing: 'border-box' }}>
+                            <strong>⚠️ Nota plato:</strong> {item.notaItem}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 {pedido.nota && pedido.nota !== 'Ninguna' && (
-                  <p className="pedido-nota">
-                    <strong>⚠️ Nota:</strong> {pedido.nota}
+                  <p className="pedido-nota" style={{ background: '#fef2f2', color: '#991b1b', padding: '8px', borderRadius: '6px', marginTop: '10px' }}>
+                    <strong>⚠️ Nota General de Comanda:</strong> {pedido.nota}
                   </p>
                 )}
               </div>

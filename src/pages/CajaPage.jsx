@@ -4,7 +4,7 @@ import { usePedidos } from '../context/PedidosContext';
 import '../styles/CajaPage.css';
 
 export default function CajaPage() {
-  const {pedidos, onEliminarPedido} = usePedidos();
+  const { pedidos, onEliminarPedido } = usePedidos();
   const [pagosRealizados, setPagosRealizados] = useState({});
 
   const registrarPago = (pedidoId, tipoPago) => {
@@ -26,7 +26,6 @@ export default function CajaPage() {
   const handleEliminarPedido = (pedido) => {
     if (window.confirm(`¿Estás seguro de cancelar y eliminar el pedido de la ${pedido.mesa}? Se retirará de la cocina.`)) {
       onEliminarPedido(pedido.id);
-      // Limpiar también su estado de pago local si existía
       setPagosRealizados((prev) => {
         const nuevo = { ...prev };
         delete nuevo[pedido.id];
@@ -35,7 +34,7 @@ export default function CajaPage() {
     }
   };
 
-  // Cálculos para las tarjetas superiores de métricas
+  // Cálculos para las tarjetas superiores de métricas (utilizando item.price actualizado)
   let ventasTotales = 0;
   let totalEfectivo = 0;
   let totalTransferencia = 0;
@@ -110,13 +109,52 @@ export default function CajaPage() {
 
                   <div className="cuenta-body">
                     <ul className="lista-items-cuenta">
-                      {pedido.items.map((item, index) => (
-                        <li key={index}>
-                          <span>[{item.quantity || 1}x] {item.name}</span>
-                          <strong>${(item.price * (item.quantity || 1)).toFixed(2)}</strong>
-                        </li>
-                      ))}
+                      {pedido.items.map((item, index) => {
+                        const tieneAcoms = item.aceptaAcompañamientos && item.acompaniamientos;
+                        const esConTodo = item.modoTodo;
+                        const acompaniamientosActivos = tieneAcoms && !esConTodo 
+                          ? Object.entries(item.acompaniamientos)
+                              .filter(([_, activo]) => activo)
+                              .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
+                          : [];
+
+                        return (
+                          <li key={index} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '3px', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-width', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
+                              <span>
+                                <strong style={{ color: '#F24405' }}>[{item.quantity || 1}x]</strong> {item.name}
+                              </span>
+                              <strong>${(item.price * (item.quantity || 1)).toFixed(2)}</strong>
+                            </div>
+
+                            {/* Mostrar acompañamientos detallados */}
+                            {tieneAcoms && (
+                              <div style={{ fontSize: '11px', color: '#64748b', paddingLeft: '22px' }}>
+                                {esConTodo ? (
+                                  <span style={{ color: '#F24405' }}>✨ Con Todo (Arroz, Menestra, etc.)</span>
+                                ) : (
+                                  <span>🥗 Acompañamientos: {acompaniamientosActivos.join(', ') || 'Ninguno'}</span>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Mostrar la nota específica del plato */}
+                            {item.notaItem && (
+                              <div style={{ fontSize: '11px', color: '#dc2626', background: '#fef2f2', padding: '2px 6px', borderRadius: '4px', marginLeft: '22px', marginTop: '2px' }}>
+                                <strong>Nota plato:</strong> {item.notaItem}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
+
+                    {/* Nota general de la comanda */}
+                    {pedido.nota && pedido.nota !== 'Ninguna' && (
+                      <p style={{ fontSize: '12px', color: '#991b1b', background: '#fef2f2', padding: '6px', borderRadius: '4px', margin: '8px 0' }}>
+                        <strong>Nota General:</strong> {pedido.nota}
+                      </p>
+                    )}
                   </div>
 
                   <div className="cuenta-footer">
@@ -166,7 +204,7 @@ export default function CajaPage() {
                       </div>
                     )}
 
-                    {/* Botón de Eliminar / Cancelar Comanda (Por si el cliente se retira) */}
+                    {/* Botón de Eliminar / Cancelar Comanda */}
                     {(pedido.estado === 'Pendiente' || pedido.estado === 'Preparando') && (
                         <button 
                         onClick={() => handleEliminarPedido(pedido)}
@@ -186,7 +224,6 @@ export default function CajaPage() {
                         🗑️ Cancelar y Eliminar Comanda
                         </button>
                     )}
-                    {/* Mensaje informativo si la comanda ya está lista */}
                     {pedido.estado === 'Listo' && (
                     <p style={{ 
                         fontSize: '11px', 

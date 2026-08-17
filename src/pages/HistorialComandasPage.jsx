@@ -43,17 +43,56 @@ export default function HistorialComandasPage() {
 
               <div className="historial-body">
                 <ul className="lista-items-historial">
-                  {pedido.items.map((item, index) => (
-                    <li key={index} className="item-historial-fila">
-                      <span className="item-historial-badge">{item.quantity}x</span>
-                      <span>{item.name}</span>
-                    </li>
-                  ))}
+                  {pedido.items.map((item, index) => {
+                    // Verificamos si tiene acompañamientos personalizados o "Con todo"
+                    const tieneAcoms = item.aceptaAcompañamientos && item.acompaniamientos;
+                    const esConTodo = item.modoTodo;
+                    
+                    // Extraemos los nombres de los acompañamientos activos si no está en modo "con todo"
+                    const acompaniamientosActivos = tieneAcoms && !esConTodo 
+                      ? Object.entries(item.acompaniamientos)
+                          .filter(([_, activo]) => activo)
+                          .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
+                      : [];
+
+                    return (
+                      <li key={index} className="item-historial-fila" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px', padding: '8px 0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span className="item-historial-badge">{item.quantity}x</span>
+                            <span style={{ fontWeight: '600' }}>{item.name}</span>
+                          </div>
+                          <span style={{ fontSize: '13px', color: '#16a34a', fontWeight: 'bold' }}>
+                            ${(item.price * item.quantity).toFixed(2)}
+                          </span>
+                        </div>
+
+                        {/* Mostrar acompañamientos detallados en el historial */}
+                        {tieneAcoms && (
+                          <div style={{ fontSize: '11px', color: '#64748b', paddingLeft: '28px' }}>
+                            {esConTodo ? (
+                              <span style={{ color: '#F24405' }}>✨ Con Todo (Arroz, Menestra, etc.)</span>
+                            ) : (
+                              <span>🥗 Acompañamientos: {acompaniamientosActivos.join(', ') || 'Ninguno'}</span>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Mostrar la nota específica del plato si existe */}
+                        {item.notaItem && (
+                          <div style={{ fontSize: '11px', color: '#dc2626', background: '#fef2f2', padding: '2px 6px', borderRadius: '4px', marginLeft: '28px', marginTop: '2px' }}>
+                            <strong>Nota plato:</strong> {item.notaItem}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
 
+                {/* Nota general de la comanda */}
                 {pedido.nota && pedido.nota !== 'Ninguna' && (
                   <p style={{ fontSize: '13px', color: '#991b1b', background: '#fef2f2', padding: '6px', borderRadius: '4px', margin: '8px 0' }}>
-                    <strong>Nota:</strong> {pedido.nota}
+                    <strong>Nota General:</strong> {pedido.nota}
                   </p>
                 )}
 
