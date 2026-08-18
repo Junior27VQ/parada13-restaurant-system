@@ -2,9 +2,11 @@
 import React from 'react';
 import { usePedidos } from '../context/PedidosContext';
 import '../styles/DashboardPage.css';
+import { useNavigate } from 'react-router-dom';
 
 export default function DashboardPage() {
   const { listaPedidos } = usePedidos();
+  const navigate = useNavigate();
 
   // Cálculos analíticos basados en la información global
   let totalVentas = 0;
@@ -43,6 +45,15 @@ export default function DashboardPage() {
     <div className="dashboard-container">
       <h2>📊 Dashboard General del Local</h2>
       <p className="dashboard-subtitle">Resumen ejecutivo y analítica de operaciones en tiempo real.</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h2>Control de Caja y Balance Diario</h2>
+        <button 
+          onClick={() => navigate('/reporte-caja')} // O usando Link de react-router-dom
+          style={{ background: '#0284c7', color: 'white', border: 'none', padding: '8px 14px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+        >
+          📊 Ver Cierre y Reportes de Caja
+        </button>
+      </div>
 
       {/* Tarjetas de Estadísticas Principales */}
       <div className="dashboard-grid-stats">

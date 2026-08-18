@@ -15,14 +15,18 @@ export default function TomarPedido({
   seleccionarTodo,
   enviarComanda,
   ACOMPANAMIENTOS_DISPONIBLES,
+  MARISCOS_DISPONIBLES,
   numeroMesaSugerido,
-  cambiarNotaItem,      
-  toggleNotaItem 
+  cambiarNotaItem,
+  toggleNotaItem,
+  togglePanelMariscos,
+  handleMariscoChange
 }) {
-  const totalPedido = pedido.reduce(
-    (acc, curr) => acc + ((curr.customPrice !== undefined ? curr.customPrice : curr.price) * curr.quantity), 
-    0
-  );
+  // CÁLCULO TOTAL REACTIVO
+  const totalPedido = pedido.reduce((acc, curr) => {
+    const precio = parseFloat(curr.customPrice) ?? parseFloat(curr.price) ?? 0;
+    return acc + (precio * curr.quantity);
+  }, 0);
 
   return (
     <div className="comanda-section-inner">
@@ -71,18 +75,16 @@ export default function TomarPedido({
                 </div>
               </div>
 
-              {/* RESTRICCIÓN: Solo se muestra la opción de nota si el plato acepta acompañamientos (excluye bebidas, postres y extras) */}
+              {/* Notas Individuales */}
               {item.aceptaAcompañamientos && (
                 <>
-                  <div className="item-nota-toggle-row">
-                    <button 
-                      type="button" 
-                      onClick={() => toggleNotaItem(item.uniqueKey)}
-                      className={`btn-toggle-nota ${item.notaItem ? 'con-nota' : ''}`}
-                    >
-                      {item.notaItem ? `💬 Nota: "${item.notaItem}"` : '✏️ Agregar nota al plato'}
-                    </button>
-                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => toggleNotaItem(item.uniqueKey)}
+                    className={`btn-toggle-nota ${item.notaItem ? 'con-nota' : ''}`}
+                  >
+                    {item.notaItem ? `💬 Nota: "${item.notaItem}"` : '✏️ Agregar nota al plato'}
+                  </button>
 
                   {item.mostrarInputNota && (
                     <input 
@@ -96,12 +98,33 @@ export default function TomarPedido({
                 </>
               )}
 
+              {/* Selección de Mariscos (Solo si es Mixto) */}
+              {item.esMixto && (
+                <div className="acompaniamientos-resumen-badge" onClick={() => togglePanelMariscos(item.uniqueKey)}>
+                  <span>🐟 Seleccionar Mariscos</span>
+                  <span className="flecha-toggle">{item.mostrarOpcionesMariscos ? '▲' : '▼'}</span>
+                </div>
+              )}
+              {item.mostrarOpcionesMariscos && (
+                <div className="acompaniamientos-panel">
+                  {MARISCOS_DISPONIBLES.map(marisco => (
+                    <label key={marisco.id} className="checkbox-label">
+                      <input 
+                        type="checkbox" 
+                        checked={item.mariscos ? item.mariscos[marisco.id] : false} 
+                        onChange={() => handleMariscoChange(item.uniqueKey, marisco.id)} 
+                      />
+                      {marisco.label}
+                    </label>
+                  ))}
+                </div>
+              )}
+
               {/* Sección de Acompañamientos */}
               {item.aceptaAcompañamientos && (
                 <div 
                   className="acompaniamientos-resumen-badge" 
                   onClick={() => togglePanelAcompaniamientos(item.uniqueKey)}
-                  title="Clic para personalizar acompañamientos"
                 >
                   {item.modoTodo ? (
                     <span className="badge-con-todo">✨ Con Todo (Arroz, Patacones, etc.)</span>
@@ -131,7 +154,7 @@ export default function TomarPedido({
                   </div>
                   <div className="checkboxes-grid">
                     {ACOMPANAMIENTOS_DISPONIBLES.map((acom) => (
-                      <label key={acom.id} className={`checkbox-label ${item.acompaniamientos && item.acompaniamientos[acom.uniqueKey] ? 'activo' : ''}`}>
+                      <label key={acom.id} className={`checkbox-label ${item.acompaniamientos && item.acompaniamientos[acom.id] ? 'activo' : ''}`}>
                         <input 
                           type="checkbox"
                           checked={item.acompaniamientos ? item.acompaniamientos[acom.id] : false}

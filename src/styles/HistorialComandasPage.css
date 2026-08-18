@@ -123,3 +123,22 @@
   border-radius: 12px;
   border: 2px dashed #cbd5e1;
 }
+/* Estilo profesional para el botón de editar en el historial */
+.btn-editar-comanda {
+  background-color: #0284c7;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s;
+}
+
+.btn-editar-comanda:hover {
+  background-color: #0369a1;
+}

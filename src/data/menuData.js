@@ -90,10 +90,10 @@ export const por_pedidos = [
   { id: 3, name: "Tallarin Marinero", price: 0.00 }
 ];
 
-export const bebidas = [
-  { id: 1, name: "Agua", price: 1.99 },
-  { id: 2, name: "Refresco", price: 2.99 },
-  { id: 3, name: "Cerveza", price: 3.99 }
+export const refresco = [
+  { id: 1, name: "Jugo Natural Naranja", price: 1.99 },
+  { id: 2, name: "Fresco de Toronja", price: 2.99 },
+  { id: 3, name: "Fresco de Limon", price: 3.99 }
 ];
 
 export const porciones = [
@@ -111,7 +111,6 @@ export const porciones = [
 
 // Menú completo agrupado para las vistas
 export const MENU_COMPLETO = {
-  Porciones: porciones,
   Ceviches: cevicehes,
   Encocados: encocados,
   "Al Ajillo": al_ajillo,
@@ -122,5 +121,6 @@ export const MENU_COMPLETO = {
   Apanados: apanados,
   Especiales: especiales,
   "Por Pedidos": por_pedidos,
-  Bebidas: bebidas,
+  Porciones: porciones,
+  Bebidas: refresco,
 };

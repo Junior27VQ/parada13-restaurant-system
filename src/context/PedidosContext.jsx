@@ -10,6 +10,8 @@ export const PedidosProvider = ({ children }) => {
     return guardado ? JSON.parse(guardado) : [];
   });
 
+  const [pagosRealizados, setPagosRealizados] = useState({});
+
   // Cada vez que listaPedidos cambie, guardamos en localStorage
   useEffect(() => {
     localStorage.setItem('listaPedidos', JSON.stringify(listaPedidos));
@@ -57,7 +59,7 @@ export const PedidosProvider = ({ children }) => {
     });
   };
 
-  const actualizarEstadoPedido = (idPedido, nuevoEstado, tiempoListo = null) => {
+  const onActualizarEstado = (idPedido, nuevoEstado, tiempoListo = null) => {
     setListaPedidos((prev) =>
       prev.map((p) => 
         p.id === idPedido 
@@ -67,8 +69,28 @@ export const PedidosProvider = ({ children }) => {
     );
   };
 
-  const eliminarPedido = (idPedido) => {
+  const onActualizarPedido = (id, pedidoActualizado) => {
+    setListaPedidos((prev) => prev.map(p => p.id === id ? pedidoActualizado : p));
+  };
+
+  const onEliminarPedido = (idPedido) => {
     setListaPedidos((prev) => prev.filter((p) => p.id !== idPedido));
+  };
+
+  const onVaciarPedidos = () => {
+    setPedidos([]);
+  };
+
+  const registrarPago = (pedidoId, tipoPago) => {
+    setPagosRealizados(prev => ({ ...prev, [pedidoId]: tipoPago }));
+  };
+
+  const reabrirCuenta = (pedidoId) => {
+    setPagosRealizados(prev => {
+      const nuevo = { ...prev };
+      delete nuevo[pedidoId];
+      return nuevo;
+    });
   };
 
   return (
@@ -78,8 +100,11 @@ export const PedidosProvider = ({ children }) => {
         onEnviarPedido: agregarPedido, 
         pedidosActivos: listaPedidos,  
         pedidos: listaPedidos,         
-        onActualizarEstado: actualizarEstadoPedido, 
-        onEliminarPedido: eliminarPedido
+        onActualizarEstado, 
+        onEliminarPedido,
+        onActualizarPedido,
+        onVaciarPedidos,
+        pagosRealizados, registrarPago, reabrirCuenta
         }}>
       {children}
     </PedidosContext.Provider>

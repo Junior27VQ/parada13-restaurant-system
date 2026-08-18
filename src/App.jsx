@@ -11,6 +11,7 @@ import CajaPage from './pages/CajaPage';
 import HistorialComandasPage from './pages/HistorialComandasPage';
 import DashboardPage from './pages/DashboardPage';
 import Layout from './components/Layout';
+import ReporteCajaPage from './components/ReporteCajaPage';
 
 // Validación estricta por autenticación y roles
 function RutaProtegida({ children, rolesPermitidos }) {
@@ -91,6 +92,16 @@ function MainApp() {
               </RutaProtegida>
             } 
           />
+
+          {/* ReporteDiario: Acceso para Admin */}
+            <Route 
+              path="/reporte-caja" 
+              element={
+                <RutaProtegida rolesPermitidos={['admin', 'dueño']}>
+                  <ReporteCajaPage />
+                </RutaProtegida>
+              } 
+            />
         </Route>
 
         {/* Redirección inteligente al iniciar sesión */}

@@ -1,10 +1,15 @@
 // src/pages/HistorialComandasPage.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { usePedidos } from '../context/PedidosContext';
+import { useAuth } from '../context/AuthContext';
+import ModalEditarPedido from '../components/ModalEditarPedido';
 import '../styles/HistorialComandasPage.css';
+
 
 export default function HistorialComandasPage() {
   const { pedidos } = usePedidos();
+  const { usuarioActual } = useAuth();
+  const [pedidoAEditar, setPedidoAEditar] = useState(null);
   
   // Función auxiliar para calcular el tiempo transcurrido o duración total
   const calcularTiempoTranscurrido = (timestampInicio, timestampFin) => {
@@ -38,8 +43,16 @@ export default function HistorialComandasPage() {
             <div key={pedido.id} className="historial-card">
               <div className="historial-header">
                 <h4>{pedido.mesa}</h4>
+                
+                <div>
+                  {usuarioActual.role === 'admin' && (
+                  <button className='btn-editar-comanda'
+                    onClick={() => setPedidoAEditar(pedido) }> Editar / Actualizar</button>
+                  )}
+                </div>
                 <span style={{ fontSize: '12px', color: '#cbd5e1' }}>Pedido a las: {pedido.hora}</span>
               </div>
+              
 
               <div className="historial-body">
                 <ul className="lista-items-historial">
@@ -51,6 +64,11 @@ export default function HistorialComandasPage() {
                     // Extraemos los nombres de los acompañamientos activos si no está en modo "con todo"
                     const acompaniamientosActivos = tieneAcoms && !esConTodo 
                       ? Object.entries(item.acompaniamientos)
+                          .filter(([_, activo]) => activo)
+                          .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
+                      : [];
+                    const mariscosActivos = item.esMixto && item.mariscos
+                      ? Object.entries(item.mariscos)
                           .filter(([_, activo]) => activo)
                           .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
                       : [];
@@ -66,6 +84,13 @@ export default function HistorialComandasPage() {
                             ${(item.price * item.quantity).toFixed(2)}
                           </span>
                         </div>
+
+                        {/* Detalle de mariscos seleccionados (Si es un plato mixto) */}
+                        {item.esMixto && (
+                          <div style={{ fontSize: '12px', color: '#0284c7', background: '#f0f9ff', padding: '3px 8px', borderRadius: '4px', marginLeft: '28px', marginTop: '2px', width: 'calc(100% - 28px)', boxSizing: 'border-box', fontWeight: '500' }}>
+                            <span>🐟 Mariscos: {mariscosActivos.length > 0 ? mariscosActivos.join(', ') : 'Ninguno'}</span>
+                          </div>
+                        )}
 
                         {/* Mostrar acompañamientos detallados en el historial */}
                         {tieneAcoms && (
@@ -114,6 +139,12 @@ export default function HistorialComandasPage() {
           ))
         )}
       </div>
+      {pedidoAEditar && (
+        <ModalEditarPedido
+          pedido={pedidoAEditar}
+          onClose={() => setPedidoAEditar(null)}
+        />
+      )}
     </div>
   );
 }
