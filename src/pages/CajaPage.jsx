@@ -1,41 +1,45 @@
 // src/pages/CajaPage.jsx
 import React, { useState } from 'react';
 import { usePedidos } from '../context/PedidosContext';
+import ModalEditarPedido from '../components/ModalEditarPedido';
 import '../styles/CajaPage.css';
 
 export default function CajaPage() {
   const { pedidos, pagosRealizados, registrarPago, reabrirCuenta, onEliminarPedido } = usePedidos();
-
-  const handleEliminarPedido = (pedido) => {
-    if (window.confirm(`¿Estás seguro de cancelar y eliminar el pedido de la ${pedido.mesa}? Se retirará de la cocina.`)) {
-      onEliminarPedido(pedido.id);
-      setPagosRealizados((prev) => {
-        const nuevo = { ...prev };
-        delete nuevo[pedido.id];
-        return nuevo;
-      });
-    }
-  };
+  const [pedidoAEditar, setPedidoAEditar] = useState(null);
 
   let ventasTotales = 0;
   let totalEfectivo = 0;
   let totalTransferencia = 0;
+  let totalPendientes = 0;
+  let totalSinPagar = 0;
+
   let pendientesCount = 0;
   let sinPagarCount = 0;
+  let efectivoCount = 0;
+  let transferenciaCount = 0;
 
   pedidos.forEach((pedido) => {
-    const totalMesa = pedido.items.reduce((acc, curr) => acc + (curr.price * (curr.quantity || 1)), 0);
+    const totalMesa = pedido.items.reduce((acc, curr) => {
+      const precioItem = curr.customPrice !== undefined ? curr.customPrice : curr.price;
+      return acc + (precioItem * (curr.quantity || 1));
+    }, 0);
+
     const estadoPago = pagosRealizados[pedido.id];
 
     if (estadoPago === 'efectivo') {
       ventasTotales += totalMesa;
       totalEfectivo += totalMesa;
+      efectivoCount += 1;
     } else if (estadoPago === 'transferencia') {
       ventasTotales += totalMesa;
       totalTransferencia += totalMesa;
+      transferenciaCount += 1;
     } else if (estadoPago === 'sin-pagar') {
+      totalSinPagar += totalMesa;
       sinPagarCount += 1;
     } else {
+      totalPendientes += totalMesa;
       pendientesCount += 1;
     }
   });
@@ -45,11 +49,35 @@ export default function CajaPage() {
       <h2>Control de Caja y Balance Diario</h2>
 
       <div className="caja-resumen-grid">
-        <div className="card-metrica"><h4>Ventas Totales</h4><p className="valor success">${ventasTotales.toFixed(2)}</p></div>
-        <div className="card-metrica"><h4>Efectivo</h4><p className="valor info">${totalEfectivo.toFixed(2)}</p></div>
-        <div className="card-metrica"><h4>Transferencia</h4><p className="valor info">${totalTransferencia.toFixed(2)}</p></div>
-        <div className="card-metrica"><h4>Pendientes</h4><p className="valor warning">{pendientesCount}</p></div>
-        <div className="card-metrica"><h4>Sin Pagar (Fiados)</h4><p className="valor danger">{sinPagarCount}</p></div>
+        <div className="card-metrica">
+          <span className="badge-contador">{pedidos.length}</span>
+          <h4>Ventas Totales</h4>
+          <p className="valor success">${ventasTotales.toFixed(2)}</p>
+        </div>
+
+        <div className="card-metrica">
+          <span className="badge-contador">{efectivoCount}</span>
+          <h4>Efectivo</h4>
+          <p className="valor info">${totalEfectivo.toFixed(2)}</p>
+        </div>
+
+        <div className="card-metrica">
+          <span className="badge-contador">{transferenciaCount}</span>
+          <h4>Transferencia</h4>
+          <p className="valor info">${totalTransferencia.toFixed(2)}</p>
+        </div>
+
+        <div className="card-metrica">
+          <span className="badge-contador">{pendientesCount}</span>
+          <h4>Pendientes</h4>
+          <p className="valor warning">${totalPendientes.toFixed(2)}</p>
+        </div>
+
+        <div className="card-metrica">
+          <span className="badge-contador">{sinPagarCount}</span>
+          <h4>Sin Pagar (Fiados)</h4>
+          <p className="valor danger">${totalSinPagar.toFixed(2)}</p>
+        </div>
       </div>
 
       <div className="cuentas-section">
@@ -59,50 +87,55 @@ export default function CajaPage() {
             <div className="sin-cuentas"><p>💰 No hay cuentas activas en este momento.</p></div>
           ) : (
             pedidos.map((pedido) => {
-              const totalMesa = pedido.items.reduce((acc, curr) => acc + (curr.price * (curr.quantity || 1)), 0);
+              const totalMesa = pedido.items.reduce((acc, curr) => {
+                const precioItem = curr.customPrice !== undefined ? curr.customPrice : curr.price;
+                return acc + (precioItem * (curr.quantity || 1));
+              }, 0);
+              
               const estadoPago = pagosRealizados[pedido.id];
 
               return (
                 <div key={pedido.id} className="cuenta-card">
                   <div className="cuenta-header">
                     <h4>{pedido.mesa}</h4>
-                    <span style={{ fontSize: '12px', color: '#64748b' }}>Hora: {pedido.hora}</span>
+                    <span className="cuenta-hora">Hora: {pedido.hora}</span>
                   </div>
 
                   <div className="cuenta-body">
                     <ul className="lista-items-cuenta">
                       {pedido.items.map((item, index) => {
+                        const precioFinal = item.customPrice !== undefined ? item.customPrice : item.price;
                         const tieneAcoms = item.aceptaAcompañamientos && item.acompaniamientos;
                         const esConTodo = item.modoTodo;
                         const acompaniamientosActivos = tieneAcoms && !esConTodo
                           ? Object.entries(item.acompaniamientos).filter(([_, activo]) => activo).map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
                           : [];
-                  
+                
                         const mariscosActivos = item.esMixto && item.mariscos
                           ? Object.entries(item.mariscos).filter(([_, activo]) => activo).map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
                           : [];
 
                         return (
-                          <li key={index} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '3px', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
-                            <div style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
-                              <span><strong style={{ color: '#F24405' }}>[{item.quantity || 1}x]</strong> {item.name}</span>
-                              <strong>${(item.price * (item.quantity || 1)).toFixed(2)}</strong>
+                          <li key={index} className="item-cuenta-li">
+                            <div className="item-fila-principal">
+                              <span><strong className="item-cantidad">[{item.quantity || 1}x]</strong> {item.name}</span>
+                              <strong>${(precioFinal * (item.quantity || 1)).toFixed(2)}</strong>
                             </div>
 
                             {item.esMixto && (
-                              <div style={{ fontSize: '11px', color: '#0284c7', background: '#f0f9ff', padding: '2px 6px', borderRadius: '4px', marginLeft: '22px', marginTop: '2px' }}>
+                              <div className="detalle-mariscos">
                                 <span>🐟 Mariscos: {mariscosActivos.join(', ') || 'Ninguno'}</span>
                               </div>
                             )}
 
                             {tieneAcoms && (
-                              <div style={{ fontSize: '11px', color: '#64748b', paddingLeft: '22px' }}>
-                                {esConTodo ? <span style={{ color: '#F24405' }}>✨ Con Todo</span> : <span>🥗 Acompañamientos: {acompaniamientosActivos.join(', ') || 'Ninguno'}</span>}
+                              <div className="detalle-acompaniamientos">
+                                {esConTodo ? <span className="etiqueta-con-todo">✨ Con Todo</span> : <span>🥗 Acompañamientos: {acompaniamientosActivos.join(', ') || 'Ninguno'}</span>}
                               </div>
                             )}
 
                             {item.notaItem && (
-                              <div style={{ fontSize: '11px', color: '#dc2626', background: '#fef2f2', padding: '2px 6px', borderRadius: '4px', marginLeft: '22px', marginTop: '2px' }}>
+                              <div className="detalle-nota-plato">
                                 <strong>Nota plato:</strong> {item.notaItem}
                               </div>
                             )}
@@ -112,7 +145,7 @@ export default function CajaPage() {
                     </ul>
 
                     {pedido.nota && pedido.nota !== 'Ninguna' && (
-                      <p style={{ fontSize: '12px', color: '#991b1b', background: '#fef2f2', padding: '6px', borderRadius: '4px', margin: '8px 0' }}>
+                      <p className="nota-general-pedido">
                         <strong>Nota General:</strong> {pedido.nota}
                       </p>
                     )}
@@ -121,20 +154,21 @@ export default function CajaPage() {
                   <div className="cuenta-footer">
                     <div className="cuenta-total">
                       <span>Total a Pagar:</span>
-                      <strong style={{ color: '#16a34a' }}>${totalMesa.toFixed(2)}</strong>
+                      <strong className="monto-total-pagar">${totalMesa.toFixed(2)}</strong>
                     </div>
 
                     {!estadoPago ? (
                       <div className="acciones-pago">
-                        <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 'bold' }}>Seleccionar Método de Pago:</span>
+                        <span className="etiqueta-seleccionar-pago">Seleccionar Método de Pago:</span>
                         <div className="botones-pago-grid">
                           <button onClick={() => registrarPago(pedido.id, 'efectivo')} className="btn-pago btn-efectivo">💵 Efectivo</button>
                           <button onClick={() => registrarPago(pedido.id, 'transferencia')} className="btn-pago btn-transferencia">📱 Transferencia</button>
                           <button onClick={() => registrarPago(pedido.id, 'sin-pagar')} className="btn-pago btn-sin-pagar">⏳ Dejar Sin Pagar</button>
+                          <button onClick={() => setPedidoAEditar(pedido)} className="btn-pago btn-editar-comanda">✏️ Editar Pedido</button>
                         </div>
                       </div>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                      <div className="estado-pago-contenedor">
                         <div className={`estado-pago-badge ${estadoPago}`}>
                           {estadoPago === 'efectivo' && '✅ Pagado en Efectivo'}
                           {estadoPago === 'transferencia' && '✅ Pagado por Transferencia'}
@@ -150,6 +184,13 @@ export default function CajaPage() {
           )}
         </div>
       </div>
+
+      {pedidoAEditar && (
+        <ModalEditarPedido
+          pedido={pedidoAEditar}
+          onClose={() => setPedidoAEditar(null)}
+        />
+      )}
     </div>
   );
 }

@@ -361,16 +361,20 @@
   color: #F24405;
 }
 
-.btn-enviar {
-  background: #F24405;
-  color: white;
+.btn-enviar { 
   border: none;
-  padding: 10px;
   border-radius: 8px;
   font-weight: bold;
   cursor: pointer;
   font-size: 0.95rem;
   transition: background 0.2s;
+  position: sticky;
+  bottom: 0;
+  background-color: #F24405; 
+  padding: 12px 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
+  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
+  z-index: 100;
 }
 
 .btn-enviar:hover {

@@ -1,214 +1,225 @@
-/* src/styles/CajaPage.css */
+/* --- Contenedor Principal --- */
 .caja-container {
-  padding: 10px;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.caja-container h2 {
-  color: #1e293b;
-  margin-top: 0;
-  margin-bottom: 20px;
-}
-
+/* --- Grid de Tarjetas de Resumen (Superior) --- */
 .caja-resumen-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 15px;
-  margin-bottom: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
 }
 
 .card-metrica {
-  background: white;
-  padding: 18px;
-  border-radius: 12px;
+  position: relative;
+  background: #ffffff;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.badge-contador {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background-color: #f1f5f9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
 }
 
 .card-metrica h4 {
-  margin: 0 0 8px 0;
-  font-size: 13px;
+  margin: 0 0 10px 0;
+  font-size: 0.9rem;
   color: #64748b;
-  text-transform: uppercase;
 }
 
 .card-metrica .valor {
   margin: 0;
-  font-size: 22px;
-  font-weight: bold;
-  color: #1e293b;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
-.card-metrica .valor.success {
-  color: #16a34a;
-}
+.valor.success { color: #16a34a; }
+.valor.info { color: #0284c7; }
+.valor.warning { color: #d97706; }
+.valor.danger { color: #dc2626; }
 
-.card-metrica .valor.info {
-  color: #0284c7;
-}
-
-.card-metrica .valor.warning {
-  color: #d97706;
-}
-
-.card-metrica .valor.danger {
-  color: #dc2626;
-}
-
-.cuentas-section h3 {
-  color: #1e293b;
-  margin-bottom: 15px;
-}
-
+/* --- Cuentas y Mesas (Inferior) --- */
 .cuentas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
 
+/* --- Tarjeta de Cuenta con Altura Fija --- */
 .cuenta-card {
-  background: white;
-  border-radius: 12px;
+  background: #ffffff;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 450px; 
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.cuenta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+/* --- Contenedor del Body y Scroll Funcional --- */
+.cuenta-body {
+  flex: 1;
+  min-height: 0; /* Vital para que el flexbox permita que aparezca el scroll interno */
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.cuenta-header {
-  background: #f1f5f9;
-  padding: 12px 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #e2e8f0;
+.cuenta-hora {
+  font-size: 0.75rem;
+  color: #64748b;
 }
 
-.cuenta-header h4 {
-  margin: 0;
-  color: #1e293b;
-  font-size: 16px;
-}
-
-.cuenta-body {
-  padding: 15px;
-  flex: 1;
-}
-
+/* --- Contenedor de la lista con Scroll --- */
 .lista-items-cuenta {
-  list-style-type: none;
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
   padding: 0;
-  margin: 0 0 15px 0;
+  list-style: none;
+  padding-right: 6px;
 }
 
-.lista-items-cuenta li {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px dashed #f1f5f9;
-  font-size: 14px;
-  color: #334155;
+/* Scroll estético */
+.lista-items-cuenta::-webkit-scrollbar {
+  width: 5px;
 }
-
-.cuenta-footer {
-  padding: 15px;
+.lista-items-cuenta::-webkit-scrollbar-track {
   background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+.lista-items-cuenta::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+/* --- Ítems de la Comanda --- */
+.item-cuenta-li {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+}
+
+.item-fila-principal {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.item-cantidad { 
+  color: #F24405; 
+}
+
+/* --- Detalles y Etiquetas --- */
+.detalle-mariscos, .detalle-nota-plato {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 20px;
+  margin-top: 2px;
+}
+.detalle-mariscos { background: #f0f9ff; color: #0284c7; }
+.detalle-nota-plato { background: #fef2f2; color: #dc2626; }
+.detalle-acompaniamientos { font-size: 0.7rem; color: #64748b; padding-left: 20px; }
+.etiqueta-con-todo { color: #F24405; font-weight: 600; }
+.nota-general-pedido { font-size: 0.75rem; color: #991b1b; background: #fef2f2; padding: 6px; border-radius: 6px; margin: 8px 0; }
+
+/* --- Footer de Tarjeta y Botones --- */
+.cuenta-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
 }
 
 .cuenta-total {
   display: flex;
   justify-content: space-between;
-  font-size: 18px;
-  color: #1e293b;
-  font-weight: bold;
+  align-items: center;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
 }
 
-.acciones-pago {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.monto-total-pagar { 
+  color: #16a34a; 
+  font-size: 1.1rem; 
 }
 
 .botones-pago-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 
 .btn-pago {
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 13px;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
-  color: white;
-  transition: opacity 0.2s;
+  border: none;
+  transition: filter 0.2s ease;
 }
 
 .btn-pago:hover {
-  opacity: 0.9;
+  filter: brightness(0.95);
 }
 
-.btn-efectivo {
-  background: #16a34a;
-}
+.btn-efectivo { background-color: #10b981; color: white; }
+.btn-transferencia { background-color: #31a4dd; color: white; }
+.btn-sin-pagar { background-color: #d97706; color: white; }
+.btn-editar-comanda { background-color: #f1f5f9; color: #0c1e29; border: 1px solid #cbd5e1; }
 
-.btn-transferencia {
-  background: #0284c7;
-}
-
-.btn-sin-pagar {
-  background: #d97706;
-  grid-column: span 2;
-}
-
-.estado-pago-badge {
-  text-align: center;
-  padding: 8px;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 13px;
-  text-transform: uppercase;
-}
-
-.estado-pago-badge.efectivo {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.estado-pago-badge.transferencia {
-  background: #e0f2fe;
-  color: #0369a1;
-}
-
-.estado-pago-badge.sin-pagar {
-  background: #fef3c7;
-  color: #b45309;
-}
-
+/* --- Botón Reabrir Cuenta (NUEVO) --- */
 .btn-reabrir {
-  background: #64748b;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #475569;
   color: white;
   border: none;
-  padding: 6px;
-  border-radius: 6px;
-  font-size: 12px;
-  cursor: pointer;
-  margin-top: 5px;
+  transition: background-color 0.2s ease;
 }
 
-.sin-cuentas {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: #64748b;
-  padding: 40px;
-  font-size: 16px;
-  background: white;
-  border-radius: 12px;
-  border: 2px dashed #cbd5e1;
+.btn-reabrir:hover {
+  background-color: #334155;
+}
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+  .caja-resumen-grid {
+    grid-template-columns: 1fr;
+  }
 }

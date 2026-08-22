@@ -1,16 +1,12 @@
 // src/pages/HistorialComandasPage.jsx
 import React, { useState } from 'react';
 import { usePedidos } from '../context/PedidosContext';
-import { useAuth } from '../context/AuthContext';
-import ModalEditarPedido from '../components/ModalEditarPedido';
 import '../styles/HistorialComandasPage.css';
 
 
 export default function HistorialComandasPage() {
   const { pedidos } = usePedidos();
-  const { usuarioActual } = useAuth();
-  const [pedidoAEditar, setPedidoAEditar] = useState(null);
-  
+
   // Función auxiliar para calcular el tiempo transcurrido o duración total
   const calcularTiempoTranscurrido = (timestampInicio, timestampFin) => {
     const inicio = new Date(timestampInicio);
@@ -44,12 +40,6 @@ export default function HistorialComandasPage() {
               <div className="historial-header">
                 <h4>{pedido.mesa}</h4>
                 
-                <div>
-                  {usuarioActual.role === 'admin' && (
-                  <button className='btn-editar-comanda'
-                    onClick={() => setPedidoAEditar(pedido) }> Editar / Actualizar</button>
-                  )}
-                </div>
                 <span style={{ fontSize: '12px', color: '#cbd5e1' }}>Pedido a las: {pedido.hora}</span>
               </div>
               
@@ -139,12 +129,6 @@ export default function HistorialComandasPage() {
           ))
         )}
       </div>
-      {pedidoAEditar && (
-        <ModalEditarPedido
-          pedido={pedidoAEditar}
-          onClose={() => setPedidoAEditar(null)}
-        />
-      )}
     </div>
   );
 }

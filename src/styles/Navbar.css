@@ -7,12 +7,19 @@
   color: #ffffff;
   padding: 10px 25px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  /* Aseguramos que no se desborde */
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .navbar-brand h3 {
   margin: 0;
-  font-size: 18px;
+  /* Mantenemos el clamp, pero definimos mejor los límites */
+  font-size: clamp(14px, 4vw, 20px);
   color: #f8fafc;
+  white-space: nowrap; /* Evita que el título se parta en dos líneas */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .navbar-user {
@@ -38,6 +45,7 @@
   justify-content: center;
   font-weight: bold;
   font-size: 14px;
+  flex-shrink: 0; /* Evita que el avatar se deforme */
 }
 
 .user-info {
@@ -70,4 +78,31 @@
 
 .btn-logout:hover {
   background-color: #dc2626;
+}
+
+/* --- AJUSTES PARA DISPOSITIVOS MÓVILES (iPhones y Androids) --- */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 8px 10px; /* Reducimos el padding lateral para ganar espacio */
+    gap: 5px;
+  }
+
+  .navbar-user {
+    gap: 8px; /* Reducimos el espacio entre elementos */
+  }
+
+  .user-avatar {
+    width: 30px; /* Avatar un poco más pequeño */
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .user-info {
+    display: none; /* Ocultamos el nombre/rol en pantallas muy pequeñas si no cabe */
+  }
+
+  .btn-logout {
+    padding: 6px 10px;
+    font-size: 11px; /* Botón más compacto */
+  }
 }
