@@ -1,34 +1,88 @@
 // src/pages/MeseroPage.jsx
-import React, { useState } from 'react';
-import { MENU_COMPLETO } from '../data/menuData';
-import { usePedidos } from '../context/PedidosContext';
+import { useState } from 'react';
+import { usePedidos } from '../context/usePedidos';
 import { usePedidoActions } from '../hooks/usePedidoActions';
-import { ACOMPANAMIENTOS_DISPONIBLES, MARISCOS_DISPONIBLES } from '../data/barData';
+import { createUniqueId, currentTimestamp, obtenerFechaOperativa } from '../utils/clock';
+import { obtenerNumeroBase } from '../utils/orderLogic';
+import {
+  ACOMPANAMIENTOS_DISPONIBLES,
+  MARISCOS_DISPONIBLES,
+} from '../data/barData';
+import { crearCatalogoConfigurado } from '../utils/productCatalog';
 import TomarPedido from '../components/TomarPedido';
 import '../styles/MeseroPage.css';
 
 export default function MeseroPage() {
   const { onEnviarPedido, pedidosActivos } = usePedidos();
-  const [categoriaActiva, setCategoriaActiva] = useState(Object.keys(MENU_COMPLETO)[0]);
+  const [MENU_MESERO] = useState(() => crearCatalogoConfigurado().menu);
+  const [categoriaActiva, setCategoriaActiva] = useState(Object.keys(MENU_MESERO)[0]);
   const [pedido, setPedido] = useState([]);
   const [mesaPersonalizada, setMesaPersonalizada] = useState('');
+  const [tipoServicio, setTipoServicio] = useState('local');
+  const [comandaSeleccionadaId, setComandaSeleccionadaId] = useState('');
   const [nota, setNota] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const fechaOperativa = obtenerFechaOperativa();
 
   const actions = usePedidoActions(setPedido, ACOMPANAMIENTOS_DISPONIBLES);
+  const pedidosDelDia = pedidosActivos.filter(
+    (comanda) => comanda.fechaOperativa === fechaOperativa
+  );
+  const comandaSeleccionada = pedidosDelDia.find(
+    (comanda) => String(comanda.id) === String(comandaSeleccionadaId)
+  );
+  const comandasDisponibles = pedidosDelDia.filter((comanda) => {
+    if (
+      !['Pendiente', 'Preparando'].includes(comanda.estado) ||
+      comanda.tipoServicio !== tipoServicio
+    ) {
+      return false;
+    }
+
+    return tipoServicio !== 'local' ||
+      !mesaPersonalizada ||
+      comanda.mesa === `Mesa ${mesaPersonalizada}`;
+  });
+  const siguienteNumeroComanda = Math.max(
+    0,
+    ...pedidosDelDia.map(obtenerNumeroBase).filter(Number.isInteger)
+  ) + 1;
 
   const enviarComanda = (e) => {
     e.preventDefault();
-    if (pedido.length === 0) return alert('La comanda está vacía');
+    if (pedido.length === 0) {
+      setMensaje('Agrega al menos un producto antes de enviar la comanda.');
+      return;
+    }
 
-    const mesaAsignada = mesaPersonalizada ? `Mesa ${mesaPersonalizada}` : calcularMesaSugerida();
+    if (
+      tipoServicio === 'local' &&
+      mesaPersonalizada &&
+      (!Number.isInteger(Number(mesaPersonalizada)) || Number(mesaPersonalizada) < 1)
+    ) {
+      setMensaje('Ingresa un número de mesa válido.');
+      return;
+    }
+
+    const mesaAsignada = tipoServicio === 'para-llevar'
+      ? 'Para llevar'
+      : comandaSeleccionada?.mesa ||
+        (mesaPersonalizada ? `Mesa ${mesaPersonalizada}` : calcularMesaSugerida());
 
     const itemsFinales = pedido.map(item => ({
       ...item,
-      price: item.customPrice !== undefined ? item.customPrice : item.price
+      price: Number(item.customPrice ?? item.price)
     }));
+    const requierePreparacionCocina = itemsFinales.some(
+      (item) => item.requierePreparacion,
+    );
 
+    const creadoEn = currentTimestamp();
     const nuevaComanda = {
-      id: Date.now(),
+      id: createUniqueId(),
+      creadoEn,
+      fechaOperativa,
+      tipoServicio,
       mesa: mesaAsignada,
       items: itemsFinales,
       nota: nota.trim() || 'Ninguna',
@@ -36,19 +90,38 @@ export default function MeseroPage() {
       hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    onEnviarPedido(nuevaComanda);
+    const numeroEnviado = comandaSeleccionada?.estado === 'Pendiente'
+      ? comandaSeleccionada.numeroComanda
+      : comandaSeleccionada?.estado === 'Preparando'
+        ? `${obtenerNumeroBase(comandaSeleccionada)}.${
+            Math.max(
+              0,
+              ...pedidosDelDia
+                .filter((comanda) =>
+                  obtenerNumeroBase(comanda) === obtenerNumeroBase(comandaSeleccionada)
+                )
+                .map((comanda) => Number(comanda.subIndice) || 0)
+            ) + 1
+          }`
+        : String(siguienteNumeroComanda);
+
+    onEnviarPedido(nuevaComanda, comandaSeleccionadaId);
     setPedido([]);
     setNota('');
     setMesaPersonalizada('');
-    alert(`¡Pedido para ${mesaAsignada} enviado a cocina con éxito!`);
+    setComandaSeleccionadaId('');
+    setMensaje(requierePreparacionCocina
+      ? `Comanda #${numeroEnviado} enviada a cocina (${mesaAsignada}).`
+      : `Comanda #${numeroEnviado} registrada; no requiere preparación en cocina (${mesaAsignada}).`);
   };
 
-  // Función auxiliar para calcular el número de mesa que se asignaría automáticamente
   const calcularMesaSugerida = () => {
-    const numerosMesas = pedidosActivos.map((p) => {
-      const match = p.mesa.match(/\d+/);
-      return match ? parseInt(match[0], 10) : 0;
-    });
+    const numerosMesas = pedidosDelDia
+      .filter((comanda) => comanda.tipoServicio === 'local')
+      .map((comanda) => {
+        const match = String(comanda.mesa).match(/\d+/);
+        return match ? parseInt(match[0], 10) : 0;
+      });
     const siguienteNumero = numerosMesas.length > 0 ? Math.max(...numerosMesas) + 1 : 1;
     return `Mesa ${siguienteNumero}`;
   };
@@ -59,7 +132,7 @@ export default function MeseroPage() {
         <h2>Carta del Local - Parada 13</h2>
         
         <div className="categorias-tabs">
-          {Object.keys(MENU_COMPLETO).map((cat) => (
+          {Object.keys(MENU_MESERO).map((cat) => (
             <button
               key={cat}
               className={`tab-btn ${categoriaActiva === cat ? 'active' : ''}`}
@@ -71,11 +144,16 @@ export default function MeseroPage() {
         </div>
 
         <div className="platos-grid">
-          {MENU_COMPLETO[categoriaActiva].map((item) => (
-            <div key={item.id} className="plato-card" onClick={() => actions.agregarAlCarrito(item, categoriaActiva)}>
+          {MENU_MESERO[categoriaActiva].map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              className="plato-card"
+              onClick={() => actions.agregarAlCarrito(item, categoriaActiva)}
+            >
               <h4>{item.name}</h4>
               <span className="precio">${item.price.toFixed(2)}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -84,7 +162,33 @@ export default function MeseroPage() {
         <TomarPedido
           pedido={pedido}
           mesaPersonalizada={mesaPersonalizada}
-          setMesaPersonalizada={setMesaPersonalizada}
+          setMesaPersonalizada={(mesa) => {
+            setMesaPersonalizada(mesa);
+            setComandaSeleccionadaId('');
+          }}
+          tipoServicio={tipoServicio}
+          setTipoServicio={(tipo) => {
+            setTipoServicio(tipo);
+            setComandaSeleccionadaId('');
+            if (tipo === 'para-llevar') {
+              setMesaPersonalizada('');
+            }
+          }}
+          comandasDisponibles={comandasDisponibles}
+          comandaSeleccionadaId={comandaSeleccionadaId}
+          setComandaSeleccionadaId={(id) => {
+            setComandaSeleccionadaId(id);
+            const seleccionada = comandasDisponibles.find(
+              (comanda) => String(comanda.id) === String(id)
+            );
+            if (seleccionada?.tipoServicio === 'local') {
+              setMesaPersonalizada(seleccionada.mesa.replace(/^Mesa\s+/i, ''));
+            }
+          }}
+          comandaSeleccionada={comandaSeleccionada}
+          siguienteNumeroComanda={siguienteNumeroComanda}
+          mensaje={mensaje}
+          setMensaje={setMensaje}
           nota={nota}
           setNota={setNota}
           enviarComanda={enviarComanda}

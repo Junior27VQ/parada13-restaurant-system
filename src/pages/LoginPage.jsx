@@ -1,7 +1,7 @@
 // src/pages/LoginPage.jsx
-import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useAuth } from '../context/useAuth';
+import { Link, useNavigate } from 'react-router-dom';
 import '../styles/LoginPage.css';
 
 export default function LoginPage() {
@@ -25,7 +25,7 @@ export default function LoginPage() {
     const success = login(formData.user, formData.pass);
     
     if (success) {
-      navigate('/');
+      navigate('/app');
     } else {
       setError('Usuario o contraseña incorrectos.');
       setCargando(false);
@@ -63,19 +63,7 @@ export default function LoginPage() {
 
         {/* Notificación de Error */}
         {error && (
-          <div 
-            className="notification error" 
-            role="alert" 
-            style={{ 
-              color: '#dc2626', 
-              background: '#fee2e2', 
-              padding: '8px', 
-              borderRadius: '4px', 
-              fontSize: '0.85rem', 
-              marginBottom: '15px',
-              textAlign: 'center' 
-            }}
-          >
+          <div className="notification error" role="alert">
             {error}
           </div>
         )}
@@ -83,6 +71,7 @@ export default function LoginPage() {
         <button type="submit" className="btn-login" disabled={cargando}>
           {cargando ? 'Validando...' : 'Entrar al Sistema'}
         </button>
+        <Link to="/" className="login-home-link">Volver a la página del local</Link>
       </form>
     </div>
   );

@@ -11,6 +11,28 @@
   margin-bottom: 20px;
 }
 
+.cocina-inventory-message {
+  margin: 0 0 16px;
+  padding: 10px 13px;
+  border: 1px solid #c8dfce;
+  border-radius: 8px;
+  background: #f0faf2;
+  color: #28673c;
+  font-size: 0.84rem;
+}
+
+.cocina-inventory-message.warning {
+  border-color: #e7d2a3;
+  background: #fff9eb;
+  color: #805719;
+}
+
+.cocina-inventory-message.error {
+  border-color: #efc3b9;
+  background: #fff3f0;
+  color: #a83216;
+}
+
 .pedidos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

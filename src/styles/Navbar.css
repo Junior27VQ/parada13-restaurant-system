@@ -3,23 +3,55 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #1e293b;
+  gap: 20px;
+  background-color: #111827;
   color: #ffffff;
-  padding: 10px 25px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  /* Aseguramos que no se desborde */
+  padding: 14px clamp(18px, 5vw, 72px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
   width: 100%;
   box-sizing: border-box;
+  position: relative;
+  z-index: 2;
 }
 
-.navbar-brand h3 {
-  margin: 0;
-  /* Mantenemos el clamp, pero definimos mejor los límites */
-  font-size: clamp(14px, 4vw, 20px);
+.navbar-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.navbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   color: #f8fafc;
-  white-space: nowrap; /* Evita que el título se parta en dos líneas */
+  font-size: clamp(17px, 2.4vw, 23px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.navbar-brand-link img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 180, 88, 0.6);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.navbar-slogan {
+  color: #fd8a4b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .navbar-user {
@@ -38,7 +70,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: #3b82f6;
+  background-color: #f24405;
   color: white;
   display: flex;
   align-items: center;
@@ -76,33 +108,77 @@
   transition: background 0.2s;
 }
 
+.btn-login-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #f27738;
+  border-radius: 999px;
+  background: #f24405;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+
+.btn-login-nav:hover {
+  background: #d83a00;
+  transform: translateY(-1px);
+}
+
+.btn-login-nav:focus-visible,
+.navbar-brand-link:focus-visible,
+.btn-logout:focus-visible {
+  outline: 3px solid #fdba74;
+  outline-offset: 3px;
+}
+
 .btn-logout:hover {
   background-color: #dc2626;
 }
 
-/* --- AJUSTES PARA DISPOSITIVOS MÓVILES (iPhones y Androids) --- */
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .navbar {
-    padding: 8px 10px; /* Reducimos el padding lateral para ganar espacio */
-    gap: 5px;
+    padding: 10px 14px;
+    gap: 10px;
   }
 
   .navbar-user {
-    gap: 8px; /* Reducimos el espacio entre elementos */
+    gap: 7px;
   }
 
   .user-avatar {
-    width: 30px; /* Avatar un poco más pequeño */
+    width: 30px;
     height: 30px;
     font-size: 12px;
   }
 
   .user-info {
-    display: none; /* Ocultamos el nombre/rol en pantallas muy pequeñas si no cabe */
+    display: none;
+  }
+
+  .navbar-slogan {
+    max-width: 42vw;
+    font-size: 10px;
+  }
+
+  .navbar-brand-link img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .btn-login-nav {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
   }
 
   .btn-logout {
-    padding: 6px 10px;
-    font-size: 11px; /* Botón más compacto */
+    padding: 6px 9px;
+    font-size: 10px;
   }
 }

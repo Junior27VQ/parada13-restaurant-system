@@ -1,7 +1,7 @@
 // src/context/AuthContext.jsx
-import React, { createContext, useState, useContext } from 'react';
-
-const AuthContext = createContext();
+import { useState } from 'react';
+import { AuthContext } from './auth-context';
+import { leerUsuariosSistema } from '../utils/siteSettings';
 
 export const AuthProvider = ({ children }) => {
   // Intentamos recuperar la sesión guardada en localStorage si recargan la página
@@ -11,20 +11,19 @@ export const AuthProvider = ({ children }) => {
   });
 
   const login = (username, password) => {
-    // Definimos los usuarios usando las variables de entorno de Vite
-    const usuariosPermitidos = [
-      { username: import.meta.env.VITE_ADMIN_USER, password: import.meta.env.VITE_ADMIN_PASS, role: 'admin', nombre: 'Administrador' },
-      { username: import.meta.env.VITE_MESERO_USER, password: import.meta.env.VITE_MESERO_PASS, role: 'mesero', nombre: 'Mesero' },
-      { username: import.meta.env.VITE_COCINA_USER, password: import.meta.env.VITE_COCINA_PASS, role: 'cocina', nombre: 'Cocinero' },
-      { username: import.meta.env.VITE_CAJA_USER, password: import.meta.env.VITE_CAJA_PASS, role: 'caja', nombre: 'Cajero' },
-    ];
-
-    const encontrado = usuariosPermitidos.find(
-      (u) => u.username === username && u.password === password
-    );
+    const usuariosPermitidos = leerUsuariosSistema();
+    const encontrado = usuariosPermitidos.find((usuario) => (
+      usuario.username === username.trim()
+      && usuario.password === password
+    ));
 
     if (encontrado) {
-      const usuarioSesion = { role: encontrado.role, nombre: encontrado.nombre };
+      const usuarioSesion = {
+        id: encontrado.id,
+        username: encontrado.username,
+        role: encontrado.role,
+        nombre: encontrado.nombre,
+      };
       setUsuarioActual(usuarioSesion);
       localStorage.setItem('usuarioActual', JSON.stringify(usuarioSesion));
       return true;
@@ -38,11 +37,25 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('usuarioActual');
   };
 
+  const actualizarUsuarioSesion = (usuario) => {
+    const sesionActualizada = {
+      id: usuario.id,
+      username: usuario.username,
+      role: usuario.role,
+      nombre: usuario.nombre,
+    };
+    setUsuarioActual(sesionActualizada);
+    localStorage.setItem('usuarioActual', JSON.stringify(sesionActualizada));
+  };
+
   return (
-    <AuthContext.Provider value={{ usuarioActual, login, logout }}>
+    <AuthContext.Provider value={{
+      usuarioActual,
+      login,
+      logout,
+      actualizarUsuarioSesion,
+    }}>
       {children}
     </AuthContext.Provider>
   );
 };
-
-export const useAuth = () => useContext(AuthContext);

@@ -1,11 +1,25 @@
 // src/components/TomarPedido.jsx
-import React from 'react';
+import {
+  calcularCargoEnvases,
+  calcularSubtotalItems,
+  contarEnvases,
+  PRECIO_ENVASE_PARA_LLEVAR
+} from '../utils/orderPricing';
 import '../styles/TomarPedido.css';
 
 export default function TomarPedido({
   pedido,
   mesaPersonalizada,
   setMesaPersonalizada,
+  tipoServicio,
+  setTipoServicio,
+  comandasDisponibles,
+  comandaSeleccionadaId,
+  setComandaSeleccionadaId,
+  comandaSeleccionada,
+  siguienteNumeroComanda,
+  mensaje,
+  setMensaje,
   nota,
   setNota,
   cambiarCantidad,
@@ -22,33 +36,86 @@ export default function TomarPedido({
   togglePanelMariscos,
   handleMariscoChange
 }) {
-  // CÁLCULO TOTAL REACTIVO
-  const totalPedido = pedido.reduce((acc, curr) => {
-    const precio = parseFloat(curr.customPrice) ?? parseFloat(curr.price) ?? 0;
-    return acc + (precio * curr.quantity);
-  }, 0);
+  const subtotal = calcularSubtotalItems(pedido);
+  const cantidadEnvases = tipoServicio === 'para-llevar' ? contarEnvases(pedido) : 0;
+  const cargoEnvases = calcularCargoEnvases(tipoServicio, pedido);
+  const totalPedido = subtotal + cargoEnvases;
+  const requierePreparacionCocina = pedido.some((item) => item.requierePreparacion);
 
   return (
     <div className="comanda-section-inner">
       <div className="comanda-header-top">
         <h3>Tomar Pedido</h3>
-        <label>Nº de Mesa:</label>
-        <input 
-          type="number" 
-          placeholder='Opcional'
-          value={mesaPersonalizada}
-          onChange={(e) => setMesaPersonalizada(e.target.value)}
-          className="mesa-select-compact"
-          min="1"
-        />
-        <span className="badge-mesa-actual">
-          📍 {mesaPersonalizada ? `Mesa ${mesaPersonalizada}` : (numeroMesaSugerido || 'Mesa 1')}
-        </span>
+        <div className="tomar-pedido-selectores">
+          <label className="selector-comanda-campo">
+            Tipo de servicio
+            <select
+              value={tipoServicio}
+              onChange={(event) => {
+                setTipoServicio(event.target.value);
+                setMensaje('');
+              }}
+            >
+              <option value="local">En el local</option>
+              <option value="para-llevar">Para llevar</option>
+            </select>
+          </label>
+
+          {tipoServicio === 'local' && (
+            <label className="selector-comanda-campo">
+              Mesa
+              <input
+                type="number"
+                placeholder={numeroMesaSugerido || 'Mesa 1'}
+                value={mesaPersonalizada}
+                onChange={(event) => {
+                  setMesaPersonalizada(event.target.value);
+                  setMensaje('');
+                }}
+                min="1"
+                step="1"
+              />
+            </label>
+          )}
+
+          <label className="selector-comanda-campo">
+            Agregar a una comanda existente
+            <select
+              value={comandaSeleccionadaId}
+              onChange={(event) => {
+                setComandaSeleccionadaId(event.target.value);
+                setMensaje('');
+              }}
+            >
+              <option value="">Nueva comanda (#{siguienteNumeroComanda})</option>
+              {comandasDisponibles.map((comanda) => (
+                <option key={comanda.id} value={comanda.id}>
+                  #{comanda.numeroComanda} · {comanda.mesa} · {comanda.estado}
+                </option>
+              ))}
+            </select>
+          </label>
+          {comandaSeleccionada && (
+            <p className="ayuda-comanda-seleccionada">
+              {comandaSeleccionada.estado === 'Pendiente'
+                ? `Se agregarán los platos a la comanda #${comandaSeleccionada.numeroComanda}.`
+                : comandaSeleccionada.estado === 'Preparando'
+                  ? `La comanda #${comandaSeleccionada.numeroComanda} está preparándose; se creará una subcomanda nueva.`
+                  : `La comanda #${comandaSeleccionada.numeroComanda} ya está lista; se creará una comanda nueva.`}
+            </p>
+          )}
+          {tipoServicio === 'para-llevar' && (
+            <p className="ayuda-envases">
+              Envases: ${PRECIO_ENVASE_PARA_LLEVAR.toFixed(2)} por plato de comida.
+            </p>
+          )}
+          {mensaje && <p className="mensaje-comanda" role="status">{mensaje}</p>}
+        </div>
       </div>
 
       <div className="lista-comanda">
         {pedido.length === 0 ? (
-          <p className="vacio">No hay platos seleccionados</p>
+          <p className="vacio">          No hay productos seleccionados</p>
         ) : (
           pedido.map((item) => (
             <div key={item.uniqueKey} className="comanda-item-card">
@@ -178,12 +245,24 @@ export default function TomarPedido({
           onChange={(e) => setNota(e.target.value)}
           className="nota-input"
         />
+        {tipoServicio === 'para-llevar' && cantidadEnvases > 0 && (
+          <div className="desglose-envases">
+            <span>Subtotal de productos:</span>
+            <strong>${subtotal.toFixed(2)}</strong>
+          </div>
+        )}
+        {tipoServicio === 'para-llevar' && cantidadEnvases > 0 && (
+          <div className="desglose-envases">
+            <span>Envases ({cantidadEnvases} × ${PRECIO_ENVASE_PARA_LLEVAR.toFixed(2)}):</span>
+            <strong>${cargoEnvases.toFixed(2)}</strong>
+          </div>
+        )}
         <div className="total-text">
           <span>Total:</span>
           <strong>${totalPedido.toFixed(2)}</strong>
         </div>
-        <button onClick={enviarComanda} className="btn-enviar">
-          Enviar a Cocina 🚀
+        <button type="button" onClick={enviarComanda} className="btn-enviar">
+          {requierePreparacionCocina ? 'Enviar a Cocina 🚀' : 'Registrar productos de reventa'}
         </button>
       </div>
     </div>

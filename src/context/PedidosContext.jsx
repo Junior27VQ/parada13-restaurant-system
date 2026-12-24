@@ -1,65 +1,143 @@
 // src/context/PedidosContext.jsx
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { PedidosContext } from './pedidos-context';
+import { fechaOperativaDeTimestamp, obtenerFechaOperativa } from '../utils/clock';
+import { agregarComanda, obtenerNumeroBase } from '../utils/orderLogic';
+import { calcularCargoEnvases, contarEnvases } from '../utils/orderPricing';
+import { lotesInsumos as lotesBase } from '../data/insumos';
+import {
+  descontarConsumoComanda,
+  INVENTORY_STORAGE_KEYS,
+  leerInsumosInventario,
+  leerRecetasInventario,
+} from '../utils/inventory';
 
-const PedidosContext = createContext();
+const normalizarPedidosGuardados = (pedidos) => {
+  const normalizados = pedidos.map((pedido) => {
+    const fechaOperativa = pedido.fechaOperativa ||
+      fechaOperativaDeTimestamp(pedido.creadoEn ?? pedido.id) ||
+      obtenerFechaOperativa();
+    const numeroComanda = pedido.numeroComanda ? String(pedido.numeroComanda) : '';
+    const tipoServicio = pedido.tipoServicio ||
+      (String(pedido.mesa).toLowerCase().includes('llevar') ? 'para-llevar' : 'local');
 
-export const PedidosProvider = ({ children }) => {
-  // Inicializamos el estado intentando leer del localStorage
-  const [listaPedidos, setListaPedidos] = useState(() => {
-    const guardado = localStorage.getItem('listaPedidos');
-    return guardado ? JSON.parse(guardado) : [];
+    return {
+      ...pedido,
+      fechaOperativa,
+      numeroComanda,
+      numeroBase: obtenerNumeroBase({ ...pedido, numeroComanda }) || pedido.numeroBase,
+      subIndice: pedido.subIndice ?? (Number(numeroComanda.split('.')[1]) || 0),
+      tipoServicio
+    };
+  });
+  const siguientePorFecha = {};
+
+  normalizados.forEach((pedido) => {
+    siguientePorFecha[pedido.fechaOperativa] = Math.max(
+      siguientePorFecha[pedido.fechaOperativa] || 0,
+      obtenerNumeroBase(pedido) || 0
+    );
   });
 
-  const [pagosRealizados, setPagosRealizados] = useState({});
+  return normalizados.map((pedido) => {
+    if (!pedido.numeroComanda) {
+      const siguienteNumero = (siguientePorFecha[pedido.fechaOperativa] || 0) + 1;
+      siguientePorFecha[pedido.fechaOperativa] = siguienteNumero;
+      return {
+        ...pedido,
+        numeroComanda: String(siguienteNumero),
+        numeroBase: siguienteNumero,
+        subIndice: 0,
+        pedidoRaizId: pedido.id
+      };
+    }
 
-  // Cada vez que listaPedidos cambie, guardamos en localStorage
+    return {
+      ...pedido,
+      numeroBase: obtenerNumeroBase(pedido),
+      pedidoRaizId: pedido.pedidoRaizId || pedido.id
+    };
+  }).map((pedido) => ({
+    ...pedido,
+    cantidadEnvases: pedido.cantidadEnvases ?? contarEnvases(pedido.items),
+    cargoEnvases: Number.isFinite(Number(pedido.cargoEnvases))
+      ? Number(pedido.cargoEnvases)
+      : calcularCargoEnvases(pedido.tipoServicio, pedido.items)
+  }));
+};
+
+export const PedidosProvider = ({ children }) => {
+  const [listaPedidos, setListaPedidos] = useState(() => {
+    const guardado = localStorage.getItem('listaPedidos');
+    return guardado ? normalizarPedidosGuardados(JSON.parse(guardado)) : [];
+  });
+
+  const [pagosRealizados, setPagosRealizados] = useState(() => {
+    const guardados = localStorage.getItem('pagosRealizados');
+    return guardados ? JSON.parse(guardados) : {};
+  });
+
   useEffect(() => {
     localStorage.setItem('listaPedidos', JSON.stringify(listaPedidos));
   }, [listaPedidos]);
 
-  const agregarPedido = (nuevoPedido) => {
-    setListaPedidos((prev) => {
-      const mesaBase = nuevoPedido.mesa.split('.')[0];
-      const indexPendiente = prev.findIndex(
-        (p) => p.mesa.startsWith(mesaBase) && p.estado === 'Pendiente'
-      );
+  useEffect(() => {
+    localStorage.setItem('pagosRealizados', JSON.stringify(pagosRealizados));
+  }, [pagosRealizados]);
 
-      if (indexPendiente !== -1) {
-        const comandaActual = prev[indexPendiente];
-        const nuevosItemsCombinados = [...comandaActual.items];
-
-        nuevoPedido.items.forEach((nuevoItem) => {
-          const itemExistente = nuevosItemsCombinados.find((i) => i.id === nuevoItem.id);
-          if (itemExistente) {
-            itemExistente.quantity += nuevoItem.quantity;
-          } else {
-            nuevosItemsCombinados.push(nuevoItem);
-          }
-        });
-
-        const listaActualizada = [...prev];
-        listaActualizada[indexPendiente] = {
-          ...comandaActual,
-          items: nuevosItemsCombinados,
-          nota: nuevoPedido.nota !== 'Ninguna' && nuevoPedido.nota.trim() !== '' 
-            ? `${comandaActual.nota} | ${nuevoPedido.nota}` 
-            : comandaActual.nota
-        };
-        return listaActualizada;
-      }
-
-      const coincidencias = prev.filter((p) => p.mesa.startsWith(mesaBase));
-      let mesaFinal = nuevoPedido.mesa;
-      
-      if (coincidencias.length > 0) {
-        mesaFinal = `${mesaBase}.${coincidencias.length}`;
-      }
-
-      return [...prev, { ...nuevoPedido, mesa: mesaFinal, id: Date.now() }];
-    });
+  const agregarPedido = (nuevoPedido, comandaSeleccionadaId = '') => {
+    setListaPedidos((prev) => agregarComanda(prev, nuevoPedido, comandaSeleccionadaId));
   };
 
   const onActualizarEstado = (idPedido, nuevoEstado, tiempoListo = null) => {
+    const pedido = listaPedidos.find((actual) => actual.id === idPedido);
+    let resultadoConsumo = null;
+    if (pedido && nuevoEstado === 'Preparando' && pedido.estado !== 'Preparando') {
+      const ordenesConsumidas = JSON.parse(
+        localStorage.getItem(INVENTORY_STORAGE_KEYS.consumedOrders) || '[]',
+      );
+      const claveConsumoPreparacion = `${idPedido}:preparacion`;
+      if (
+        !ordenesConsumidas.includes(claveConsumoPreparacion)
+        && !ordenesConsumidas.includes(String(idPedido))
+      ) {
+        const recetas = leerRecetasInventario();
+        const insumos = leerInsumosInventario();
+        const lotes = JSON.parse(
+          localStorage.getItem(INVENTORY_STORAGE_KEYS.lots) || JSON.stringify(lotesBase),
+        );
+        const movimientos = JSON.parse(
+          localStorage.getItem(INVENTORY_STORAGE_KEYS.movements) || '[]',
+        );
+        resultadoConsumo = descontarConsumoComanda({
+          pedido,
+          recetas,
+          insumos,
+          lotes,
+        });
+        const movimientosActualizados = [
+          ...resultadoConsumo.movimientos,
+          ...movimientos,
+        ];
+        localStorage.setItem(
+          INVENTORY_STORAGE_KEYS.items,
+          JSON.stringify(resultadoConsumo.insumos),
+        );
+        localStorage.setItem(
+          INVENTORY_STORAGE_KEYS.lots,
+          JSON.stringify(resultadoConsumo.lotes),
+        );
+        localStorage.setItem(
+          INVENTORY_STORAGE_KEYS.movements,
+          JSON.stringify(movimientosActualizados),
+        );
+        localStorage.setItem(
+          INVENTORY_STORAGE_KEYS.consumedOrders,
+          JSON.stringify([claveConsumoPreparacion, ...ordenesConsumidas]),
+        );
+      }
+    }
+
     setListaPedidos((prev) =>
       prev.map((p) => 
         p.id === idPedido 
@@ -67,18 +145,19 @@ export const PedidosProvider = ({ children }) => {
           : p
       )
     );
+    return resultadoConsumo;
   };
 
   const onActualizarPedido = (id, pedidoActualizado) => {
-    setListaPedidos((prev) => prev.map(p => p.id === id ? pedidoActualizado : p));
-  };
-
-  const onEliminarPedido = (idPedido) => {
-    setListaPedidos((prev) => prev.filter((p) => p.id !== idPedido));
-  };
-
-  const onVaciarPedidos = () => {
-    setPedidos([]);
+    const items = pedidoActualizado.items || [];
+    setListaPedidos((prev) => prev.map((pedido) => pedido.id === id
+      ? {
+          ...pedidoActualizado,
+          cantidadEnvases: contarEnvases(items),
+          cargoEnvases: calcularCargoEnvases(pedidoActualizado.tipoServicio, items)
+        }
+      : pedido
+    ));
   };
 
   const registrarPago = (pedidoId, tipoPago) => {
@@ -101,14 +180,10 @@ export const PedidosProvider = ({ children }) => {
         pedidosActivos: listaPedidos,  
         pedidos: listaPedidos,         
         onActualizarEstado, 
-        onEliminarPedido,
         onActualizarPedido,
-        onVaciarPedidos,
         pagosRealizados, registrarPago, reabrirCuenta
         }}>
       {children}
     </PedidosContext.Provider>
   );
 };
-
-export const usePedidos = () => useContext(PedidosContext);

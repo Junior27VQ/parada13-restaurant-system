@@ -1,145 +1,159 @@
-// src/pages/ReporteCajaPage.jsx
-import React from 'react';
-import { usePedidos } from '../context/PedidosContext';
-import '../styles/ReporteCajaPage.css';
+import { useEffect, useState } from 'react';
+import { usePedidos } from '../context/usePedidos';
+import RegistroVentasCaja from './RegistroVentasCaja';
+import {
+  calcularHorasHastaCobro,
+  calcularSaldoFavorCliente,
+  calcularSaldoPendienteVenta,
+  migrarRegistroVentas,
+  SALES_STORAGE_KEYS,
+} from '../utils/salesLedger';
+import { obtenerFechaOperativa } from '../utils/clock';
+import { calcularTotalComanda } from '../utils/orderPricing';
+import '../styles/CajaPage.css';
+
+const leerStorage = (clave) => {
+  const valor = localStorage.getItem(clave);
+  return valor === null ? null : JSON.parse(valor);
+};
+
+const cargarRegistro = (pedidos, pagosRealizados) => {
+  const migrado = migrarRegistroVentas({
+    comprobantes: leerStorage('parada13-caja-comprobantes') || [],
+    pedidos,
+    pagosRealizados,
+    detallesCobro: leerStorage('parada13-caja-detalles-cobro') || {},
+  });
+  return {
+    ventas: leerStorage(SALES_STORAGE_KEYS.ventas) || migrado.ventas,
+    cobros: leerStorage(SALES_STORAGE_KEYS.cobros) || migrado.cobros,
+  };
+};
+
+const escaparCsv = (valor) => `"${String(valor ?? '').replace(/"/g, '""')}"`;
 
 export default function ReporteCajaPage() {
-  const { pedidos, pagosRealizados, onVaciarPedidos } = usePedidos();
+  const { pedidos, pagosRealizados } = usePedidos();
+  const [registro, setRegistro] = useState(() => cargarRegistro(pedidos, pagosRealizados));
 
-  // 1. Filtramos estrictamente solo las comandas que YA tienen un estado de pago asignado
-  const pedidosPagados = pedidos.filter((pedido) => pagosRealizados[pedido.id]);
-
-  // 2. Validamos si ABSOLUTAMENTE TODAS las comandas existentes tienen un estado de pago
-  const todasEstanPagadas = pedidos.length > 0 && pedidos.every((pedido) => pagosRealizados[pedido.id]);
-
-  const handleExportarYLimpiar = () => {
-    if (!todasEstanPagadas) {
-      alert("⚠️ No se puede exportar ni limpiar el sistema: Hay comandas activas que aún no tienen un estado de pago asignado en Caja.");
-      return;
-    }
-
-    if (window.confirm("¿Estás seguro de exportar el reporte? Esto vaciará y limpiará todas las comandas de la cocina, historial y caja para un nuevo turno.")) {
-      alert("📥 ¡Reporte exportado con éxito! Limpiando el sistema...");
-      if (onVaciarPedidos) {
-        onVaciarPedidos();
+  useEffect(() => {
+    const actualizarRegistro = (evento) => {
+      if (
+        evento.key === SALES_STORAGE_KEYS.ventas
+        || evento.key === SALES_STORAGE_KEYS.cobros
+        || evento.key === 'parada13-caja-comprobantes'
+      ) {
+        setRegistro(cargarRegistro(pedidos, pagosRealizados));
       }
-    }
+    };
+    window.addEventListener('storage', actualizarRegistro);
+    return () => window.removeEventListener('storage', actualizarRegistro);
+  }, [pedidos, pagosRealizados]);
+
+  const ventasActivas = registro.ventas.filter((venta) => venta.estado !== 'anulado');
+  const idsFacturados = new Set(ventasActivas.flatMap(
+    (venta) => (venta.orderIds || []).map(String),
+  ));
+  const cuentasPorCobrar = [
+    ...ventasActivas.map((venta) => ({
+      id: venta.id,
+      ventaIds: [venta.id],
+      pedidoIds: (venta.orderIds || []).map(String),
+      referencias: venta.referencias || [],
+      cliente: venta.cliente,
+      total: Number(venta.total) || 0,
+      saldoPendiente: calcularSaldoPendienteVenta(venta, registro.cobros),
+      fechaVenta: venta.fechaVenta || venta.fecha,
+      sinFactura: false,
+    })).filter((cuenta) => cuenta.saldoPendiente > 0),
+    ...pedidos.filter((pedido) => (
+      !idsFacturados.has(String(pedido.id))
+      && !pagosRealizados[pedido.id]
+    )).map((pedido) => ({
+      id: `pedido-${pedido.id}`,
+      ventaIds: [],
+      pedidoIds: [String(pedido.id)],
+      referencias: [`#${pedido.numeroComanda} · ${pedido.mesa}`],
+      cliente: null,
+      total: calcularTotalComanda(pedido),
+      saldoPendiente: calcularTotalComanda(pedido),
+      fechaVenta: pedido.creadoEn || pedido.id,
+      sinFactura: true,
+    })),
+  ];
+  const clientes = [...new Set(registro.cobros.map((cobro) => cobro.clienteKey).filter(Boolean))];
+  const saldosFavor = clientes.map((clienteKey) => ({
+    clienteKey,
+    saldo: calcularSaldoFavorCliente(clienteKey, registro.ventas, registro.cobros),
+    cliente: registro.ventas.find((venta) => venta.clienteKey === clienteKey)?.cliente,
+  })).filter((saldo) => saldo.saldo > 0);
+
+  const exportarPeriodo = (ventas, cobros) => {
+    const ventasPorId = new Map(registro.ventas.map((venta) => [venta.id, venta]));
+    const filas = [
+      ['Tipo de registro', 'Fecha', 'Folio', 'Venta(s) relacionada(s)', 'Cliente', 'Método', 'Total venta', 'Recibido', 'Aplicado', 'Saldo a favor generado', 'Saldo a favor usado', 'Tiempo hasta el cobro', 'Saldo pendiente', 'Estado'],
+      ...ventas.map((venta) => [
+        'Venta',
+        new Date(venta.fechaVenta || venta.fecha).toLocaleString('es-EC'),
+        venta.folio,
+        (venta.referencias || []).join(', '),
+        venta.cliente?.nombre || 'Consumidor Final',
+        '',
+        venta.total,
+        '',
+        '',
+        '',
+        '',
+        '',
+        calcularSaldoPendienteVenta(venta, registro.cobros),
+        venta.estado === 'anulado' ? 'Anulada' : 'Vigente',
+      ]),
+      ...cobros.map((cobro) => [
+        'Cobro',
+        new Date(cobro.fecha).toLocaleString('es-EC'),
+        cobro.folio,
+        (cobro.ventaIds || []).map((id) => ventasPorId.get(id)?.folio || id).join(', '),
+        cobro.cliente?.nombre || ventasPorId.get(cobro.ventaIds?.[0])?.cliente?.nombre || 'Cliente',
+        cobro.metodoPago,
+        '',
+        cobro.montoRecibido,
+        cobro.montoAplicado,
+        cobro.saldoFavorGenerado,
+        cobro.saldoFavorUsado,
+        (cobro.aplicaciones || []).map((aplicacion) => {
+          const venta = ventasPorId.get(aplicacion.ventaId);
+          const horas = calcularHorasHastaCobro(
+            venta?.fechaVenta || venta?.fecha,
+            cobro.fecha,
+          );
+          if (horas === null) return `${venta?.folio || aplicacion.ventaId}: sin fecha`;
+          const dias = Math.floor(horas / 24);
+          const horasRestantes = horas % 24;
+          return `${venta?.folio || aplicacion.ventaId}: ${dias}d ${horasRestantes}h`;
+        }).join(', '),
+        cobro.saldoPendientePosterior,
+        cobro.estado === 'anulado' ? 'Anulado' : 'Vigente',
+      ]),
+    ];
+    const contenido = `\uFEFF${filas.map((fila) => fila.map(escaparCsv).join(';')).join('\r\n')}`;
+    const archivo = new Blob([contenido], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `registro-ventas-${obtenerFechaOperativa()}.csv`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
-    <div className="reporte-caja-container">
-      <div className="reporte-header-flex">
-        <div>
-          <h2>📊 Comandas Procesadas para Cierre</h2>
-          <p style={{ color: '#64748b', margin: '4px 0 0 0' }}>
-            Mostrando únicamente cuentas con estado de pago registrado ({pedidosPagados.length} de {pedidos.length}).
-          </p>
-        </div>
-        
-        {/* Botón condicional / deshabilitado si falta alguna comanda por pagar */}
-        <button 
-          onClick={handleExportarYLimpiar}
-          disabled={!todasEstanPagadas || pedidos.length === 0}
-          className="btn-exportar-global"
-          style={{ 
-            opacity: (!todasEstanPagadas || pedidos.length === 0) ? 0.6 : 1, 
-            cursor: (!todasEstanPagadas || pedidos.length === 0) ? 'not-allowed' : 'pointer',
-            backgroundColor: (!todasEstanPagadas || pedidos.length === 0) ? '#94a3b8' : '#16a34a'
-          }}
-        >
-          {todasEstanPagadas && pedidos.length > 0 
-            ? '📥 Exportar Excel / PDF & Limpiar Sistema 🚀' 
-            : '🔒 Faltan cuentas por cobrar para exportar'}
-        </button>
-      </div>
-
-      <div className="cuentas-grid" style={{ marginTop: '20px' }}>
-        {pedidosPagados.length === 0 ? (
-          <div className="sin-cuentas" style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', width: '100%' }}>
-            <p style={{ color: '#64748b', fontSize: '1rem' }}>
-              📭 No hay comandas con estado de pago registrado en este momento. 
-              <br/><span style={{ fontSize: '0.85rem' }}>(Las cuentas aparecerán aquí una vez que el cajero les asigne Efectivo, Transferencia o Sin Pagar).</span>
-            </p>
-          </div>
-        ) : (
-          pedidosPagados.map((pedido) => {
-            const totalMesa = pedido.items.reduce((acc, curr) => acc + ((curr.customPrice !== undefined ? curr.customPrice : curr.price) * (curr.quantity || 1)), 0);
-            const estadoPago = pagosRealizados[pedido.id];
-
-            return (
-              <div key={pedido.id} className="cuenta-card" style={{ borderTop: '4px solid #16a34a' }}>
-                <div className="cuenta-header">
-                  <h4>{pedido.mesa}</h4>
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>Hora: {pedido.hora}</span>
-                </div>
-
-                <div className="cuenta-body">
-                  <div style={{ marginBottom: '8px' }}>
-                    <span className={`estado-pago-badge ${estadoPago}`} style={{ display: 'inline-block', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
-                      {estadoPago === 'efectivo' && '✅ Pagado en Efectivo'}
-                      {estadoPago === 'transferencia' && '✅ Pagado por Transferencia'}
-                      {estadoPago === 'sin-pagar' && '⚠️ Marcado Como Sin Pagar'}
-                    </span>
-                  </div>
-
-                  <ul className="lista-items-cuenta">
-                    {pedido.items.map((item, index) => {
-                      const precioFinal = item.customPrice !== undefined ? item.customPrice : item.price;
-                      const tieneAcoms = item.aceptaAcompañamientos && item.acompaniamientos;
-                      const esConTodo = item.modoTodo;
-                      const acompaniamientosActivos = tieneAcoms && !esConTodo 
-                        ? Object.entries(item.acompaniamientos).filter(([_, activo]) => activo).map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
-                        : [];
-                      
-                      const mariscosActivos = item.esMixto && item.mariscos
-                        ? Object.entries(item.mariscos).filter(([_, activo]) => activo).map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
-                        : [];
-
-                      return (
-                        <li key={index} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '3px', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
-                          <div style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <span><strong style={{ color: '#F24405' }}>[{item.quantity || 1}x]</strong> {item.name}</span>
-                            <strong>${(precioFinal * (item.quantity || 1)).toFixed(2)}</strong>
-                          </div>
-
-                          {item.esMixto && (
-                            <div style={{ fontSize: '11px', color: '#0284c7', background: '#f0f9ff', padding: '2px 6px', borderRadius: '4px', marginLeft: '22px', marginTop: '2px' }}>
-                              <span>🐟 Mariscos: {mariscosActivos.join(', ') || 'Ninguno'}</span>
-                            </div>
-                          )}
-
-                          {tieneAcoms && (
-                            <div style={{ fontSize: '11px', color: '#64748b', paddingLeft: '22px' }}>
-                              {esConTodo ? <span style={{ color: '#F24405' }}>✨ Con Todo</span> : <span>🥗 Acompañamientos: {acompaniamientosActivos.join(', ') || 'Ninguno'}</span>}
-                            </div>
-                          )}
-
-                          {item.notaItem && (
-                            <div style={{ fontSize: '11px', color: '#dc2626', background: '#fef2f2', padding: '2px 6px', borderRadius: '4px', marginLeft: '22px', marginTop: '2px' }}>
-                              <strong>Nota plato:</strong> {item.notaItem}
-                            </div>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  {pedido.nota && pedido.nota !== 'Ninguna' && (
-                    <p style={{ fontSize: '12px', color: '#991b1b', background: '#fef2f2', padding: '6px', borderRadius: '4px', margin: '8px 0' }}>
-                      <strong>Nota General:</strong> {pedido.nota}
-                    </p>
-                  )}
-                </div>
-
-                <div className="cuenta-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', padding: '10px', borderRadius: '6px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#475569' }}>Total de la Cuenta:</span>
-                  <strong style={{ color: '#16a34a', fontSize: '1.1rem' }}>${totalMesa.toFixed(2)}</strong>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
+    <RegistroVentasCaja
+      ventas={registro.ventas}
+      cobros={registro.cobros}
+      cuentasPorCobrar={cuentasPorCobrar}
+      saldosFavor={saldosFavor}
+      onExportar={exportarPeriodo}
+    />
   );
 }

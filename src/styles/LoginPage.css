@@ -69,3 +69,17 @@
 .btn-login:hover {
   background: #1d4ed8;
 }
+
+.login-home-link {
+  display: block;
+  margin-top: 18px;
+  color: #475569;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.login-home-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}

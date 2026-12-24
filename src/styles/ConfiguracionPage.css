@@ -1,0 +1,514 @@
+.config-page {
+  display: grid;
+  width: min(1160px, 100%);
+  gap: 16px;
+  margin: 0 auto;
+  color: var(--color-text);
+}
+
+.config-page-heading,
+.config-section-heading,
+.config-form-footer,
+.config-contact-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.config-page-heading {
+  align-items: flex-start;
+}
+
+.config-page-heading h1,
+.config-section-heading h2 {
+  margin: 0;
+  color: var(--color-dark-red);
+}
+
+.config-page-heading h1 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.config-page-heading > div > p:last-child,
+.config-section-heading > div > p:last-child {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.config-eyebrow {
+  margin: 0 0 4px;
+  color: var(--color-secondary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.config-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--color-dark);
+}
+
+.config-tabs button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #f7f0e9;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.config-tabs button.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.config-tabs button span {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.7rem;
+}
+
+.config-message {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-size: 0.83rem;
+}
+
+.config-message.success {
+  border-color: rgba(52, 119, 77, 0.3);
+  color: var(--color-success);
+}
+
+.config-message.error {
+  border-color: rgba(166, 55, 36, 0.3);
+  background: #fff5f1;
+  color: var(--color-danger);
+}
+
+.config-form,
+.config-users-section {
+  display: grid;
+  gap: 14px;
+}
+
+.config-card {
+  min-width: 0;
+  padding: clamp(15px, 2.4vw, 24px);
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface);
+  box-shadow: 0 7px 22px rgba(48, 34, 24, 0.055);
+}
+
+.config-section-heading {
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.config-section-heading h2 {
+  font-size: 1.13rem;
+}
+
+.config-schedule-list,
+.config-contact-list,
+.config-user-list {
+  display: grid;
+  gap: 8px;
+}
+
+.config-schedule-row {
+  display: grid;
+  grid-template-columns: minmax(135px, 1fr) minmax(90px, 0.62fr) minmax(125px, 0.65fr) minmax(125px, 0.65fr);
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface-muted);
+}
+
+.config-day-info {
+  display: grid;
+  gap: 3px;
+}
+
+.config-day-info strong {
+  font-size: 0.85rem;
+}
+
+.config-day-info span {
+  color: var(--color-muted);
+  font-size: 0.69rem;
+}
+
+.config-schedule-row label,
+.config-address-field,
+.config-form-grid label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.config-day-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 7px !important;
+  color: var(--color-text) !important;
+  cursor: pointer;
+}
+
+.config-day-toggle input,
+.config-check-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--color-primary);
+}
+
+.config-schedule-row input[type='time'],
+.config-form-grid input,
+.config-form-grid select,
+.config-form-grid textarea,
+.config-address-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.config-form-grid textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+.config-schedule-row input:disabled {
+  background: #ece8e2;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.config-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 13px;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.config-check-row input {
+  flex: 0 0 auto;
+  margin: 1px 0 0;
+}
+
+.config-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.config-form-grid.three-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.config-address-field {
+  max-width: 650px;
+}
+
+.config-contact-list {
+  margin: 15px 0 12px;
+}
+
+.config-contact-row {
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface-muted);
+}
+
+.config-contact-heading {
+  margin-bottom: 3px;
+  color: var(--color-text);
+  font-size: 0.8rem;
+}
+
+.config-button {
+  min-height: 39px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 750;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.config-button-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.config-button-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.config-button-secondary {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-dark-red);
+}
+
+.config-button-secondary:hover {
+  border-color: var(--color-primary);
+  background: var(--color-brand-soft);
+}
+
+.config-remove-button,
+.config-text-button {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.config-remove-button:hover,
+.config-text-button:hover {
+  background: #fff0e6;
+}
+
+.config-form-footer {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.config-form-footer > p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+
+.config-count {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--color-brand-soft);
+  color: var(--color-dark-red);
+  font-size: 0.73rem;
+  font-weight: 750;
+}
+
+.config-user-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface-muted);
+}
+
+.config-user-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-dark-red);
+  font-weight: 800;
+}
+
+.config-user-details {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.config-user-details strong {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.config-user-details span {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+}
+
+.config-role-badge {
+  padding: 5px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-dark-red);
+  font-size: 0.66rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.config-user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.config-user-actions button {
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-dark-red);
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.config-user-actions button:hover {
+  border-color: var(--color-primary);
+}
+
+.config-user-actions button.danger {
+  color: var(--color-danger);
+}
+
+.config-user-form .config-form-grid {
+  margin-top: 0;
+}
+
+.config-user-form .config-form-footer {
+  margin-top: 14px;
+}
+
+.config-security-note {
+  color: var(--color-warning) !important;
+}
+
+.config-page input:focus,
+.config-page select:focus,
+.config-page textarea:focus,
+.config-page button:focus-visible {
+  outline: 2px solid rgba(242, 68, 5, 0.32);
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  .config-schedule-row {
+    grid-template-columns: minmax(120px, 1fr) repeat(3, minmax(100px, 0.8fr));
+    gap: 8px;
+  }
+
+  .config-form-grid.three-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .config-form-grid.three-columns label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 580px) {
+  .config-page-heading,
+  .config-section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .config-page-heading > .config-button {
+    width: 100%;
+  }
+
+  .config-schedule-row {
+    grid-template-columns: minmax(0, 1fr) minmax(95px, auto);
+  }
+
+  .config-schedule-row .config-day-info {
+    grid-column: 1;
+  }
+
+  .config-schedule-row .config-day-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .config-schedule-row > label:not(.config-day-toggle) {
+    grid-row: 2;
+  }
+
+  .config-form-grid,
+  .config-form-grid.three-columns,
+  .config-form-grid.user-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .config-form-grid.three-columns label:first-child {
+    grid-column: auto;
+  }
+
+  .config-user-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+
+  .config-role-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .config-user-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .config-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .config-form-footer .config-button {
+    width: 100%;
+  }
+}

@@ -1,28 +1,48 @@
 // src/hooks/usePedidoActions.js
+import { createUniqueId } from '../utils/clock';
+import { crearFirmaItem } from '../utils/orderLogic';
+
 export const usePedidoActions = (setPedido, ACOMPANAMIENTOS_DISPONIBLES) => {
-  
   const agregarAlCarrito = (item, categoriaActiva) => {
     setPedido((prevPedido) => {
       const catLower = categoriaActiva.toLowerCase();
-      const sinAcompañamientos = ['bebida', 'extra', 'porcion', 'postre', 'helado'].some(c => catLower.includes(c));
-      const uniqueItemId = `${categoriaActiva}-${item.id}-${item.name}`;
-
-      const existe = prevPedido.find((p) => p.uniqueKey === uniqueItemId);
-      if (existe) {
-        return prevPedido.map((p) => p.uniqueKey === uniqueItemId ? { ...p, quantity: p.quantity + 1 } : p);
-      }
-
-      const acompaniamientosPorDefecto = ACOMPANAMIENTOS_DISPONIBLES.reduce((acc, curr) => ({ ...acc, [curr.id]: true }), {});
+      const esReventa = item.esReventa || catLower.includes('reventa');
+      const requierePreparacion = !esReventa && !catLower.includes('bebida');
+      const sinAcompañamientos = esReventa ||
+        ['bebida', 'extra', 'porcion', 'postre', 'helado'].some(c => catLower.includes(c));
+      const acompaniamientosPorDefecto = ACOMPANAMIENTOS_DISPONIBLES.reduce(
+        (acc, curr) => ({ ...acc, [curr.id]: true }),
+        {}
+      );
       const esMixto = item.name.toLowerCase().includes('mixto');
-
-      return [...prevPedido, { 
-        ...item, uniqueKey: uniqueItemId, quantity: 1, customPrice: item.price,
+      const nuevoItem = {
+        ...item,
+        uniqueKey: createUniqueId(),
+        categoriaMenu: categoriaActiva,
+        quantity: 1,
+        customPrice: item.price,
         aceptaAcompañamientos: !sinAcompañamientos,
         acompaniamientos: !sinAcompañamientos ? acompaniamientosPorDefecto : {},
         modoTodo: !sinAcompañamientos,
-        mostrarOpciones: false, notaItem: '', mostrarInputNota: false,
-        esMixto, mariscos: esMixto ? { camaron: true, pescado: true } : {}, mostrarOpcionesMariscos: false
-      }];
+        mostrarOpciones: false,
+        notaItem: '',
+        mostrarInputNota: false,
+        esReventa,
+        requierePreparacion,
+        esMixto,
+        mariscos: esMixto ? { camaron: true, pescado: true } : {},
+        mostrarOpcionesMariscos: false
+      };
+      const firmaNueva = crearFirmaItem(nuevoItem);
+      const existe = prevPedido.find((p) => crearFirmaItem(p) === firmaNueva);
+
+      if (existe) {
+        return prevPedido.map((p) =>
+          p.uniqueKey === existe.uniqueKey ? { ...p, quantity: p.quantity + 1 } : p
+        );
+      }
+
+      return [...prevPedido, nuevoItem];
     });
   };
 

@@ -10,9 +10,10 @@
 
 .comanda-header-top {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 }
 
@@ -20,6 +21,59 @@
   margin: 0;
   font-size: 1.1rem;
   color: #590E07;
+}
+
+.tomar-pedido-selectores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.selector-comanda-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.selector-comanda-campo select,
+.selector-comanda-campo input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #0D0D0D;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.ayuda-comanda-seleccionada,
+.ayuda-envases,
+.mensaje-comanda {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+}
+
+.ayuda-comanda-seleccionada {
+  color: #075985;
+  background: #f0f9ff;
+}
+
+.ayuda-envases {
+  color: #854d0e;
+  background: #fefce8;
+}
+
+.mensaje-comanda {
+  color: #166534;
+  background: #f0fdf4;
 }
 
 .badge-mesa-actual {
@@ -357,6 +411,13 @@
   color: #0D0D0D;
 }
 
+.desglose-envases {
+  display: flex;
+  justify-content: space-between;
+  color: #854d0e;
+  font-size: 0.9rem;
+}
+
 .total-text strong {
   color: #F24405;
 }
@@ -394,5 +455,11 @@
   
   .lista-comanda {
     max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .tomar-pedido-selectores {
+    grid-template-columns: 1fr;
   }
 }

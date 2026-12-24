@@ -1,0 +1,455 @@
+.home-page {
+  min-height: 100vh;
+  background: #f7f4ee;
+  color: #201a16;
+}
+
+.home-page main {
+  overflow: hidden;
+}
+
+.home-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 100px);
+  min-height: 510px;
+  padding: 64px clamp(24px, 8vw, 120px);
+  background:
+    radial-gradient(ellipse at 82% 45%, rgba(242, 68, 5, 0.2), transparent 34%),
+    linear-gradient(120deg, #12100f 0%, #211712 58%, #321b10 100%);
+  color: #fff;
+}
+
+.home-hero::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f24405, #ffae55, transparent 80%);
+  content: '';
+}
+
+.home-hero-copy {
+  max-width: 650px;
+}
+
+.home-eyebrow {
+  display: inline-block;
+  color: #e85a20;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.home-hero h1 {
+  max-width: 660px;
+  margin: 18px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.home-hero-copy > p:not(.home-tagline) {
+  max-width: 560px;
+  margin: 0;
+  color: #d3cbc3;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.75;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.home-button:hover {
+  transform: translateY(-2px);
+}
+
+.home-button-primary {
+  background: #f24405;
+  color: #fff;
+}
+
+.home-button-primary:hover {
+  background: #d83a00;
+}
+
+.home-button-outline {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+.home-button-outline:hover {
+  border-color: #ff955d;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.home-tagline {
+  margin: 26px 0 0;
+  color: #ff9a61;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-style: italic;
+}
+
+.home-hero-image {
+  justify-self: center;
+  width: min(100%, 390px);
+  padding: 12px;
+  border: 1px solid rgba(255, 145, 83, 0.45);
+  border-radius: 26px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  transform: rotate(1deg);
+}
+
+.home-hero-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.home-menu-section,
+.home-visit-section {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 76px 0;
+}
+
+.home-section-heading {
+  max-width: 620px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.home-section-heading h2,
+.home-hours-card h2,
+.home-contact-card h2 {
+  margin: 10px 0;
+  color: #241a15;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.15;
+}
+
+.home-section-heading p,
+.home-card-intro {
+  margin: 0;
+  color: #6a625c;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.home-specialties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.home-specialty-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  padding: 26px;
+  border: 1px solid #e8dfd3;
+  border-radius: 18px;
+  background: #fffdfa;
+  color: inherit;
+  box-shadow: 0 8px 24px rgba(48, 34, 24, 0.045);
+  text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.home-specialty-card:hover {
+  transform: translateY(-3px);
+  border-color: #efb18f;
+  box-shadow: 0 14px 30px rgba(48, 34, 24, 0.1);
+}
+
+.home-specialty-icon {
+  font-size: 28px;
+}
+
+.home-specialty-card h3 {
+  margin: 18px 0 8px;
+  color: #2a1d16;
+  font-size: 18px;
+}
+
+.home-specialty-card p {
+  margin: 0;
+  color: #6a625c;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.home-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+  color: #b84314;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.home-visit-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+  gap: 22px;
+  padding-top: 16px;
+  padding-bottom: 82px;
+}
+
+.home-hours-card,
+.home-contact-card {
+  padding: clamp(24px, 4vw, 38px);
+  border: 1px solid #e8dfd3;
+  border-radius: 20px;
+  background: #fffdfa;
+  box-shadow: 0 12px 32px rgba(48, 34, 24, 0.06);
+}
+
+.home-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.home-schedule-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid #eee6dc;
+  border-radius: 12px;
+  background: #faf7f2;
+  font-size: 13px;
+}
+
+.home-schedule-day strong {
+  font-size: 12px;
+}
+
+.home-schedule-day small {
+  color: #6a625c;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.home-schedule-day.is-open strong {
+  color: #277347;
+}
+
+.home-schedule-day.is-closed {
+  background: #f1eeea;
+  color: #7d746d;
+}
+
+.home-schedule-day.is-closed strong {
+  color: #8c4d39;
+}
+
+.home-hours-note {
+  margin: 18px 0 0;
+  padding: 13px 15px;
+  border-left: 3px solid #f24405;
+  border-radius: 0 10px 10px 0;
+  background: #fff3ea;
+  color: #69402d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.home-hours-notes {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.home-hours-notes .home-hours-note {
+  margin: 0;
+}
+
+.home-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 22px 0 14px;
+  color: #30251f;
+  line-height: 1.5;
+}
+
+.home-address > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-address strong {
+  color: #8b4324;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-phone-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.home-phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #eee6dc;
+  border-radius: 12px;
+  background: #faf7f2;
+}
+
+.home-phone-row > strong {
+  color: #30251f;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.home-phone-row > div {
+  display: flex;
+  gap: 7px;
+}
+
+.home-phone-row a {
+  padding: 7px 10px;
+  border: 1px solid #ead3c4;
+  border-radius: 999px;
+  color: #9c3e16;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-phone-row a:hover {
+  border-color: #f24405;
+  background: #fff0e6;
+}
+
+.home-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px clamp(24px, 8vw, 120px);
+  background: #11100f;
+  color: #d4cdc6;
+  font-size: 13px;
+}
+
+.home-footer a {
+  color: #ff9a61;
+  text-decoration: none;
+}
+
+.home-footer a:hover {
+  text-decoration: underline;
+}
+
+.home-page a:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.75fr);
+    gap: 32px;
+    min-height: 440px;
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
+
+  .home-visit-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    padding: 48px 24px;
+  }
+
+  .home-hero h1 {
+    max-width: 500px;
+    font-size: clamp(40px, 12vw, 58px);
+  }
+
+  .home-hero-image {
+    width: min(78%, 330px);
+  }
+
+  .home-menu-section,
+  .home-visit-section {
+    width: min(100% - 32px, 500px);
+    padding-top: 58px;
+    padding-bottom: 58px;
+  }
+
+  .home-specialties {
+    grid-template-columns: 1fr;
+  }
+
+  .home-specialty-card {
+    min-height: unset;
+  }
+
+  .home-visit-section {
+    padding-top: 0;
+  }
+
+  .home-schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-phone-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .home-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

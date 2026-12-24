@@ -1,15 +1,21 @@
 // src/App.jsx
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 import { PedidosProvider } from './context/PedidosContext';
 
+import HomePage from './pages/HomePage';
+import DesayunosAlmuerzosPage from './pages/DesayunosAlmuerzosPage';
+import MenuALaCartaPage from './pages/MenuALaCartaPage';
+import BebidasPostresPage from './pages/BebidasPostresPage';
 import LoginPage from './pages/LoginPage';
 import MeseroPage from './pages/MeseroPage';
 import CocinaPage from './pages/CocinaPage';
 import CajaPage from './pages/CajaPage';
 import HistorialComandasPage from './pages/HistorialComandasPage';
 import DashboardPage from './pages/DashboardPage';
+import ConfiguracionPage from './pages/ConfiguracionPage';
+import InventarioComprasPage from './pages/InventarioComprasPage';
 import Layout from './components/Layout';
 import ReporteCajaPage from './components/ReporteCajaPage';
 
@@ -26,6 +32,7 @@ function RutaProtegida({ children, rolesPermitidos }) {
     if (usuarioActual.role === 'mesero') return <Navigate to="/mesero" replace />;
     if (usuarioActual.role === 'cocina') return <Navigate to="/cocina" replace />;
     if (usuarioActual.role === 'caja') return <Navigate to="/caja" replace />;
+    if (usuarioActual.role === 'providers') return <Navigate to="/inventario" replace />;
     return <Navigate to="/historial" replace />;
   }
 
@@ -38,7 +45,25 @@ function MainApp() {
   return (
     <Router>
       <Routes>
+        <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/menu/desayunos-almuerzos" element={<DesayunosAlmuerzosPage />} />
+        <Route path="/menu/a-la-carta" element={<MenuALaCartaPage />} />
+        <Route path="/menu/bebidas-postres" element={<BebidasPostresPage />} />
+        <Route
+          path="/app"
+          element={
+            usuarioActual ? (
+              usuarioActual.role === 'mesero' ? <Navigate to="/mesero" replace /> :
+              usuarioActual.role === 'cocina' ? <Navigate to="/cocina" replace /> :
+              usuarioActual.role === 'caja' ? <Navigate to="/caja" replace /> :
+              usuarioActual.role === 'providers' ? <Navigate to="/inventario" replace /> :
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
 
         {/* Rutas Protegidas envueltas en el Layout */}
         <Route element={<RutaProtegida><Layout /></RutaProtegida>}>
@@ -51,6 +76,24 @@ function MainApp() {
                 <DashboardPage />
               </RutaProtegida>
             } 
+          />
+
+          <Route
+            path="/configuracion"
+            element={
+              <RutaProtegida rolesPermitidos={['admin']}>
+                <ConfiguracionPage />
+              </RutaProtegida>
+            }
+          />
+
+          <Route
+            path="/inventario"
+            element={
+              <RutaProtegida rolesPermitidos={['admin', 'providers']}>
+                <InventarioComprasPage />
+              </RutaProtegida>
+            }
           />
 
           {/* MeseroPage: Mesero, Caja, Admin, Dueño */}
@@ -104,22 +147,7 @@ function MainApp() {
             />
         </Route>
 
-        {/* Redirección inteligente al iniciar sesión */}
-        <Route 
-          path="/" 
-          element={
-            usuarioActual ? (
-              usuarioActual.role === 'mesero' ? <Navigate to="/mesero" /> :
-              usuarioActual.role === 'cocina' ? <Navigate to="/cocina" /> :
-              usuarioActual.role === 'caja' ? <Navigate to="/caja" /> :
-              <Navigate to="/dashboard" />
-            ) : (
-              <Navigate to="/login" />
-            )
-          } 
-        />
-
-        <Route path="*" element={<Navigate to="/login" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

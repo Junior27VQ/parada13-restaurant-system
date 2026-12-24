@@ -1,6 +1,6 @@
 // src/pages/HistorialComandasPage.jsx
-import React, { useState } from 'react';
-import { usePedidos } from '../context/PedidosContext';
+import { usePedidos } from '../context/usePedidos';
+import { calcularCargoEnvasesPedido, contarEnvases } from '../utils/orderPricing';
 import '../styles/HistorialComandasPage.css';
 
 
@@ -25,7 +25,7 @@ export default function HistorialComandasPage() {
   return (
     <div className="historial-container">
       <h2>📜 Seguimiento e Historial de Comandas</h2>
-      <p style={{ color: '#64748b', marginTop: '-10px', marginBottom: '20px' }}>
+      <p className="historial-intro">
         Vista de solo lectura para verificar estados, auditoría de errores y tiempos de preparación.
       </p>
 
@@ -38,10 +38,12 @@ export default function HistorialComandasPage() {
           pedidos.map((pedido) => (
             <div key={pedido.id} className="historial-card">
               <div className="historial-header">
-                <h4>{pedido.mesa}</h4>
-                
-                <span style={{ fontSize: '12px', color: '#cbd5e1' }}>Pedido a las: {pedido.hora}</span>
+                <h4>#{pedido.numeroComanda} · {pedido.mesa}</h4>
+                <span className="historial-hora">Pedido a las: {pedido.hora}</span>
               </div>
+              <p className="historial-servicio">
+                Servicio: {pedido.tipoServicio === 'para-llevar' ? 'Para llevar' : 'En el local'}
+              </p>
               
 
               <div className="historial-body">
@@ -54,39 +56,39 @@ export default function HistorialComandasPage() {
                     // Extraemos los nombres de los acompañamientos activos si no está en modo "con todo"
                     const acompaniamientosActivos = tieneAcoms && !esConTodo 
                       ? Object.entries(item.acompaniamientos)
-                          .filter(([_, activo]) => activo)
+                          .filter(([, activo]) => activo)
                           .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
                       : [];
                     const mariscosActivos = item.esMixto && item.mariscos
                       ? Object.entries(item.mariscos)
-                          .filter(([_, activo]) => activo)
+                          .filter(([, activo]) => activo)
                           .map(([key]) => key.charAt(0).toUpperCase() + key.slice(1))
                       : [];
 
                     return (
-                      <li key={index} className="item-historial-fila" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px', padding: '8px 0' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <li key={index} className="item-historial-fila">
+                        <div className="historial-product-row">
+                          <div className="historial-product-info">
                             <span className="item-historial-badge">{item.quantity}x</span>
-                            <span style={{ fontWeight: '600' }}>{item.name}</span>
+                            <span className="historial-product-name">{item.name}</span>
                           </div>
-                          <span style={{ fontSize: '13px', color: '#16a34a', fontWeight: 'bold' }}>
-                            ${(item.price * item.quantity).toFixed(2)}
+                          <span className="historial-product-price">
+                            ${((item.customPrice !== undefined ? item.customPrice : item.price) * (item.quantity || 1)).toFixed(2)}
                           </span>
                         </div>
 
                         {/* Detalle de mariscos seleccionados (Si es un plato mixto) */}
                         {item.esMixto && (
-                          <div style={{ fontSize: '12px', color: '#0284c7', background: '#f0f9ff', padding: '3px 8px', borderRadius: '4px', marginLeft: '28px', marginTop: '2px', width: 'calc(100% - 28px)', boxSizing: 'border-box', fontWeight: '500' }}>
+                          <div className="historial-mariscos">
                             <span>🐟 Mariscos: {mariscosActivos.length > 0 ? mariscosActivos.join(', ') : 'Ninguno'}</span>
                           </div>
                         )}
 
                         {/* Mostrar acompañamientos detallados en el historial */}
                         {tieneAcoms && (
-                          <div style={{ fontSize: '11px', color: '#64748b', paddingLeft: '28px' }}>
+                          <div className="historial-item-detail">
                             {esConTodo ? (
-                              <span style={{ color: '#F24405' }}>✨ Con Todo (Arroz, Menestra, etc.)</span>
+                              <span className="historial-con-todo">✨ Con Todo (Arroz, Menestra, etc.)</span>
                             ) : (
                               <span>🥗 Acompañamientos: {acompaniamientosActivos.join(', ') || 'Ninguno'}</span>
                             )}
@@ -95,7 +97,7 @@ export default function HistorialComandasPage() {
 
                         {/* Mostrar la nota específica del plato si existe */}
                         {item.notaItem && (
-                          <div style={{ fontSize: '11px', color: '#dc2626', background: '#fef2f2', padding: '2px 6px', borderRadius: '4px', marginLeft: '28px', marginTop: '2px' }}>
+                          <div className="historial-nota-item">
                             <strong>Nota plato:</strong> {item.notaItem}
                           </div>
                         )}
@@ -106,21 +108,26 @@ export default function HistorialComandasPage() {
 
                 {/* Nota general de la comanda */}
                 {pedido.nota && pedido.nota !== 'Ninguna' && (
-                  <p style={{ fontSize: '13px', color: '#991b1b', background: '#fef2f2', padding: '6px', borderRadius: '4px', margin: '8px 0' }}>
+                  <p className="historial-nota-general">
                     <strong>Nota General:</strong> {pedido.nota}
+                  </p>
+                )}
+                {pedido.tipoServicio === 'para-llevar' && contarEnvases(pedido.items) > 0 && (
+                  <p className="historial-envases">
+                    Envases ({pedido.cantidadEnvases ?? contarEnvases(pedido.items)}): ${calcularCargoEnvasesPedido(pedido).toFixed(2)}
                   </p>
                 )}
 
                 <div className="historial-tiempos">
                   <span>🕒 <strong>Tiempo transcurrido / total:</strong></span>
-                  <span style={{ color: '#0284c7', fontWeight: 'bold' }}>
-                    {calcularTiempoTranscurrido(pedido.id, pedido.tiempoListo)}
+                  <span className="historial-duration-value">
+                    {calcularTiempoTranscurrido(pedido.creadoEn || pedido.id, pedido.tiempoListo)}
                   </span>
                 </div>
               </div>
 
               <div className="historial-footer">
-                <span style={{ fontSize: '13px', color: '#475569' }}>Estado actual:</span>
+                <span className="historial-status-label">Estado actual:</span>
                 <span className={`badge-estado-historial ${pedido.estado.toLowerCase()}`}>
                   {pedido.estado}
                 </span>

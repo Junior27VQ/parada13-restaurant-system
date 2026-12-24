@@ -1,18 +1,27 @@
 // src/components/ModalEditarPedido.jsx
-import React, { useState } from 'react';
-import { usePedidos } from '../context/PedidosContext';
+import { useState } from 'react';
+import { usePedidos } from '../context/usePedidos';
+import { createUniqueId } from '../utils/clock';
+import { calcularCargoEnvases, contarEnvases } from '../utils/orderPricing';
 import { 
   ACOMPANAMIENTOS_DISPONIBLES, 
   MARISCOS_DISPONIBLES, 
-  bebidasNoAlcoholicas, 
-  bebidasAlcoholicas, 
-  helados 
 } from '../data/barData';
+import { crearCatalogoConfigurado } from '../utils/productCatalog';
 import '../styles/Modal.css';
 
 export default function ModalEditarPedido({ pedido, onClose }) {
   const { onActualizarPedido } = usePedidos();
-  const [items, setItems] = useState([...pedido.items]);
+  const [productosReventa] = useState(() => crearCatalogoConfigurado().reventa);
+  const [items, setItems] = useState(() =>
+    pedido.items.map((item) => ({
+      ...item,
+      mariscos: item.mariscos ? { ...item.mariscos } : item.mariscos,
+      acompaniamientos: item.acompaniamientos
+        ? { ...item.acompaniamientos }
+        : item.acompaniamientos
+    }))
+  );
   const [notaGeneral, setNotaGeneral] = useState(pedido.nota || '');
 
   // Estado para controlar el selector de agregar extras (bebidas/helados)
@@ -20,7 +29,7 @@ export default function ModalEditarPedido({ pedido, onClose }) {
   const [tipoExtraSeleccionado, setTipoExtraSeleccionado] = useState('no-alcohol');
 
   const cambiarCantidad = (index, delta) => {
-    const nuevosItems = [...items];
+    const nuevosItems = items.map((item) => ({ ...item }));
     const nuevaCant = (nuevosItems[index].quantity || 1) + delta;
     if (nuevaCant >= 1) {
       nuevosItems[index].quantity = nuevaCant;
@@ -34,32 +43,52 @@ export default function ModalEditarPedido({ pedido, onClose }) {
   };
 
   const toggleMariscoItem = (itemIndex, mariscoId) => {
-    const nuevosItems = [...items];
-    const item = nuevosItems[itemIndex];
-    item.mariscos = {
-      ...item.mariscos,
-      [mariscoId]: !item.mariscos?.[mariscoId]
-    };
+    const nuevosItems = items.map((item, index) =>
+      index === itemIndex
+        ? {
+            ...item,
+            mariscos: {
+              ...item.mariscos,
+              [mariscoId]: !item.mariscos?.[mariscoId]
+            }
+          }
+        : item
+    );
     setItems(nuevosItems);
   };
 
   const toggleAcomItem = (itemIndex, acompId) => {
-    const nuevosItems = [...items];
-    const item = nuevosItems[itemIndex];
-    item.acompaniamientos = {
-      ...item.acompaniamientos,
-      [acompId]: !item.acompaniamientos?.[acompId]
-    };
-    item.modoTodo = false;
+    const nuevosItems = items.map((item, index) =>
+      index === itemIndex
+        ? {
+            ...item,
+            acompaniamientos: {
+              ...item.acompaniamientos,
+              [acompId]: !item.acompaniamientos?.[acompId]
+            },
+            modoTodo: false
+          }
+        : item
+    );
     setItems(nuevosItems);
   };
 
   // Función para agregar una bebida o helado al pedido existente
   const agregarExtraAlPedido = (producto) => {
-    const uniqueKey = `extra-${Date.now()}-${producto.name}`;
+    const uniqueKey = createUniqueId();
     const nuevoItemExtra = {
       ...producto,
       uniqueKey,
+      categoriaMenu: 'Reventa',
+      categoriaReventa: producto.categoriaReventa || (
+        tipoExtraSeleccionado === 'no-alcohol'
+          ? 'Bebidas sin alcohol'
+          : tipoExtraSeleccionado === 'alcohol'
+            ? 'Bebidas con alcohol'
+            : 'Helados y postres'
+      ),
+      esReventa: true,
+      requierePreparacion: false,
       quantity: 1,
       customPrice: producto.price,
       aceptaAcompañamientos: false,
@@ -74,6 +103,8 @@ export default function ModalEditarPedido({ pedido, onClose }) {
     onActualizarPedido(pedido.id, { 
       ...pedido, 
       items, 
+      cantidadEnvases: contarEnvases(items),
+      cargoEnvases: calcularCargoEnvases(pedido.tipoServicio, items),
       nota: notaGeneral.trim() || 'Ninguna' 
     });
     onClose();
@@ -81,34 +112,39 @@ export default function ModalEditarPedido({ pedido, onClose }) {
 
   // Lista combinada de opciones para el selector de adición rápida
   const listaExtrasActual = 
-    tipoExtraSeleccionado === 'no-alcohol' ? bebidasNoAlcoholicas :
-    tipoExtraSeleccionado === 'alcohol' ? bebidasAlcoholicas : helados;
+    tipoExtraSeleccionado === 'no-alcohol'
+      ? productosReventa.filter((producto) => producto.categoriaReventa === 'Bebidas sin alcohol')
+      : tipoExtraSeleccionado === 'alcohol'
+        ? productosReventa.filter((producto) => producto.categoriaReventa === 'Bebidas con alcohol')
+        : productosReventa.filter((producto) => (
+          producto.categoriaReventa === 'Helados y postres'
+        ));
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content" style={{ maxWidth: '700px' }}>
+      <div className="modal-content">
         <h3>✏️ Editando Comanda - {pedido.mesa}</h3>
         
-        <div style={{ maxHeight: '50vh', overflowY: 'auto', paddingRight: '5px' }}>
+        <div className="modal-items-scroll">
           {items.map((item, idx) => (
             <div key={item.uniqueKey || idx} className="modal-item-edit-card">
               <div className="modal-item-header">
                 <div>
-                  <span style={{ fontWeight: 'bold', color: '#1e293b' }}>{item.name}</span>
-                  {item.ml && <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '6px' }}>({item.ml} ml)</span>}
-                  <span style={{ fontSize: '12px', color: '#16a34a', fontWeight: 'bold', marginLeft: '10px' }}>
+                  <span className="modal-item-name">{item.name}</span>
+                  {item.ml && <span className="modal-item-detail">({item.ml} ml)</span>}
+                  <span className="modal-item-price">
                     ${(item.customPrice !== undefined ? item.customPrice : item.price).toFixed(2)}
                   </span>
                 </div>
                 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <button type="button" onClick={() => cambiarCantidad(idx, -1)} style={{ padding: '2px 8px' }}>-</button>
-                  <span style={{ fontWeight: 'bold' }}>{item.quantity}</span>
-                  <button type="button" onClick={() => cambiarCantidad(idx, 1)} style={{ padding: '2px 8px' }}>+</button>
-                  <button 
+                <div className="modal-quantity-controls">
+                  <button type="button" onClick={() => cambiarCantidad(idx, -1)} aria-label={`Quitar una unidad de ${item.name}`}>-</button>
+                  <span className="modal-quantity-value">{item.quantity}</span>
+                  <button type="button" onClick={() => cambiarCantidad(idx, 1)} aria-label={`Agregar una unidad de ${item.name}`}>+</button>
+                  <button
                     type="button" 
                     onClick={() => eliminarItem(idx)} 
-                    style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', marginLeft: '6px' }}
+                    className="modal-delete-item"
                     title="Eliminar plato de la comanda"
                   >
                     🗑️
@@ -155,17 +191,18 @@ export default function ModalEditarPedido({ pedido, onClose }) {
               )}
 
               {/* Nota específica */}
-              <div style={{ marginTop: '4px' }}>
+              <div className="modal-item-note">
                 <input 
                   type="text" 
                   placeholder="Nota específica del plato (ej. sin sal)..."
                   value={item.notaItem || ''}
                   onChange={(e) => {
-                    const nuevosItems = [...items];
-                    nuevosItems[idx].notaItem = e.target.value;
+                    const nuevosItems = items.map((item, index) =>
+                      index === idx ? { ...item, notaItem: e.target.value } : item
+                    );
                     setItems(nuevosItems);
                   }}
-                  style={{ width: '100%', padding: '4px 8px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '4px' }}
+                  className="modal-note-input"
                 />
               </div>
             </div>
@@ -173,40 +210,40 @@ export default function ModalEditarPedido({ pedido, onClose }) {
         </div>
 
         {/* SECCIÓN PARA AGREGAR NUEVAS BEBIDAS O POSTRES A LA CUENTA */}
-        <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '10px' }}>
+        <div className="modal-extra-section">
           {!mostrarSelectorExtras ? (
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={() => setMostrarSelectorExtras(true)}
-              style={{ width: '100%', background: '#0284c7', color: 'white', border: 'none', padding: '8px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+              className="modal-add-extra"
             >
-              ➕ Agregar Bebida o Postre a esta Comanda
+              ➕ Agregar producto de reventa a esta comanda
             </button>
           ) : (
-            <div style={{ background: '#f8fafc', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <select 
+            <div className="modal-extra-picker">
+              <div className="modal-extra-picker-header">
+                <select
                   value={tipoExtraSeleccionado} 
                   onChange={(e) => setTipoExtraSeleccionado(e.target.value)}
-                  style={{ padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
+                  className="modal-extra-select"
                 >
                   <option value="no-alcohol">Bebidas No Alcohólicas</option>
                   <option value="alcohol">Bebidas Alcohólicas</option>
                   <option value="helado">Helados / Postres</option>
                 </select>
-                <button type="button" onClick={() => setMostrarSelectorExtras(false)} style={{ background: 'transparent', border: 'none', color: '#dc2626', fontWeight: 'bold', cursor: 'pointer' }}>✖ Cerrar</button>
+                <button type="button" onClick={() => setMostrarSelectorExtras(false)} className="modal-close-extra">✖ Cerrar</button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px', maxHeight: '120px', overflowY: 'auto' }}>
+              <div className="modal-extra-grid">
                 {listaExtrasActual.map((extra, index) => (
-                  <button 
-                    key={`${tipoExtraSeleccionado}-${extra.id || index}`} 
-                    type="button" 
+                  <button
+                    key={`${tipoExtraSeleccionado}-${extra.id || index}`}
+                    type="button"
                     onClick={() => agregarExtraAlPedido(extra)}
-                    style={{ background: 'white', border: '1px solid #cbd5e1', padding: '6px', borderRadius: '4px', textAlign: 'left', cursor: 'pointer', fontSize: '12px' }}
+                    className="modal-extra-item"
                   >
-                    <div style={{ fontWeight: '600' }}>{extra.name} {extra.ml ? `(${extra.ml}ml)` : ''}</div>
-                    <div style={{ color: '#16a34a', fontWeight: 'bold' }}>${extra.price.toFixed(2)}</div>
+                    <span className="modal-extra-name">{extra.name} {extra.ml ? `(${extra.ml}ml)` : ''}</span>
+                    <span className="modal-extra-price">${extra.price.toFixed(2)}</span>
                   </button>
                 ))}
               </div>
@@ -214,13 +251,13 @@ export default function ModalEditarPedido({ pedido, onClose }) {
           )}
         </div>
 
-        <div>
-          <label style={{ fontSize: '13px', fontWeight: 'bold', color: '#475569' }}>Nota General de la Comanda:</label>
+        <div className="modal-general-note">
+          <label className="modal-general-note-label">Nota General de la Comanda:</label>
           <input 
             type="text" 
             value={notaGeneral}
             onChange={(e) => setNotaGeneral(e.target.value)}
-            style={{ width: '100%', padding: '6px', marginTop: '4px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
+            className="modal-general-note-input"
           />
         </div>
 

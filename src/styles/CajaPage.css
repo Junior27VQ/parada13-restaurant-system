@@ -223,3 +223,1584 @@
     grid-template-columns: 1fr;
   }
 }
+
+.caja-pos {
+  color: var(--color-text);
+}
+
+.caja-page-header,
+.caja-header-controls,
+.caja-quick-actions,
+.caja-panel-heading,
+.caja-invoice-heading,
+.caja-section-heading,
+.caja-receipt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.caja-page-header {
+  margin: 0 0 18px;
+  align-items: flex-start;
+}
+
+.caja-page-header h2,
+.caja-section-heading h3,
+.caja-panel-heading h3,
+.caja-invoice-heading h3 {
+  margin: 0;
+  color: var(--color-dark);
+}
+
+.caja-page-header h2 {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+}
+
+.caja-user-line,
+.caja-section-heading > div > p:last-child {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.caja-eyebrow {
+  margin: 0 0 4px;
+  color: var(--color-secondary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.caja-header-controls {
+  align-items: flex-end;
+  flex-direction: column;
+}
+
+.caja-turno-badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.caja-turno-badge small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.caja-turno-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+.caja-turno-badge.is-open .caja-turno-dot {
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px rgba(52, 119, 77, 0.12);
+}
+
+.caja-quick-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.caja-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 0.83rem;
+  font-weight: 750;
+  line-height: 1.2;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.caja-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.caja-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.caja-button-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.caja-button-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.caja-button-secondary,
+.caja-button-outline {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.caja-button-secondary:hover:not(:disabled),
+.caja-button-outline:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-brand-soft);
+}
+
+.caja-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 18px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--color-dark);
+  scrollbar-width: thin;
+}
+
+.caja-tabs button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #f7f0e9;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.caja-tabs button.active {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.caja-tabs button span {
+  display: inline-grid;
+  min-width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.7rem;
+}
+
+.caja-message {
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+  font-size: 0.86rem;
+}
+
+.caja-message.success {
+  border-color: rgba(52, 119, 77, 0.24);
+  color: var(--color-success);
+}
+
+.caja-message.error,
+.caja-message.warning {
+  border-color: rgba(166, 55, 36, 0.22);
+  background: #fff5f1;
+  color: var(--color-danger);
+}
+
+.caja-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 11px;
+  margin-bottom: 16px;
+}
+
+.caja-stat-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-secondary);
+  border-radius: 11px;
+  background: var(--color-surface);
+  box-shadow: 0 3px 12px rgba(41, 28, 17, 0.035);
+}
+
+.caja-stat-card span {
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.caja-stat-card strong {
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: 1.2rem;
+}
+
+.caja-stat-card.total {
+  border-top-color: var(--color-primary);
+}
+
+.caja-stat-card.total strong {
+  color: var(--color-primary);
+}
+
+.caja-stat-card.pending {
+  border-top-color: var(--color-warning);
+}
+
+.caja-stat-card.credit {
+  border-top-color: var(--color-danger);
+}
+
+.caja-split-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.7fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.caja-orders-panel,
+.caja-invoice-panel,
+.caja-surface-card,
+.caja-receipt-list {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 16px rgba(41, 28, 17, 0.045);
+}
+
+.caja-orders-panel,
+.caja-invoice-panel {
+  padding: 17px;
+}
+
+.caja-panel-heading {
+  align-items: flex-start;
+}
+
+.caja-panel-heading h3 {
+  font-size: 1.1rem;
+}
+
+.caja-count-pill {
+  display: inline-grid;
+  flex: 0 0 auto;
+  min-width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-dark-red);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.caja-panel-hint {
+  margin: 6px 0 12px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.caja-order-list,
+.caja-paid-list {
+  display: grid;
+  gap: 8px;
+}
+
+.caja-order-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.caja-order-row:hover,
+.caja-order-row.selected {
+  border-color: var(--color-primary);
+  background: var(--color-brand-soft);
+}
+
+.caja-order-row input,
+.caja-method-option input {
+  accent-color: var(--color-primary);
+}
+
+.caja-order-main,
+.caja-order-total,
+.caja-paid-row > div:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.caja-order-main strong,
+.caja-order-total strong,
+.caja-paid-row strong {
+  color: var(--color-text);
+  font-size: 0.84rem;
+}
+
+.caja-order-main small,
+.caja-order-total small,
+.caja-paid-row small {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.caja-order-main .caja-order-note,
+.caja-paid-row .caja-order-note {
+  color: var(--color-dark-red);
+  overflow-wrap: anywhere;
+}
+
+.caja-order-total {
+  text-align: right;
+}
+
+.caja-paid-orders {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--color-border);
+}
+
+.caja-paid-orders summary {
+  color: var(--color-dark-red);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.caja-paid-list {
+  margin-top: 10px;
+}
+
+.caja-paid-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface-muted);
+}
+
+.caja-row-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.caja-row-actions button,
+.caja-text-button {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-dark-red);
+  cursor: pointer;
+  font-size: 0.73rem;
+  font-weight: 750;
+}
+
+.caja-row-actions button:hover,
+.caja-text-button:hover {
+  background: var(--color-brand-soft);
+}
+
+.caja-invoice-heading {
+  align-items: flex-start;
+  margin-bottom: 13px;
+}
+
+.caja-invoice-heading h3 {
+  font-size: 1.12rem;
+}
+
+.caja-invoice-heading p:last-child {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.77rem;
+}
+
+.caja-text-button {
+  flex: 0 0 auto;
+  padding: 8px;
+}
+
+.caja-selected-orders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.caja-selected-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  font-size: 0.74rem;
+}
+
+.caja-selected-order strong {
+  color: var(--color-dark-red);
+}
+
+.caja-selected-order button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.caja-selected-order .caja-selected-edit {
+  width: auto;
+  height: auto;
+  padding: 3px 7px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-dark-red);
+  font-size: 0.65rem;
+  font-weight: 750;
+}
+
+.caja-invoice-items {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.caja-invoice-table-head,
+.caja-invoice-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) 0.38fr 0.62fr 0.68fr;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+}
+
+.caja-invoice-table-head {
+  background: var(--color-dark);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.caja-invoice-table-head span:not(:first-child),
+.caja-invoice-item > span:not(:first-child),
+.caja-invoice-item > strong {
+  text-align: right;
+}
+
+.caja-invoice-item {
+  border-top: 1px solid var(--color-border);
+  background: #fff;
+  font-size: 0.76rem;
+}
+
+.caja-invoice-item > span:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.caja-invoice-item strong {
+  overflow-wrap: anywhere;
+}
+
+.caja-invoice-item small {
+  color: var(--color-muted);
+  font-size: 0.67rem;
+}
+
+.caja-invoice-item.packaging {
+  background: var(--color-surface-muted);
+}
+
+.caja-customer-form {
+  margin-top: 16px;
+}
+
+.caja-customer-form h4,
+.caja-payment-options h4,
+.caja-totals-panel h4,
+.caja-surface-card h4,
+.caja-receipt-list h4 {
+  margin: 0 0 10px;
+  color: var(--color-dark);
+  font-size: 0.93rem;
+}
+
+.caja-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.caja-form-grid label,
+.caja-close-form label,
+.caja-cash-received label,
+.caja-receipt-type,
+.caja-action-modal label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--color-muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.caja-form-grid input,
+.caja-form-grid select,
+.caja-close-form input,
+.caja-cash-received input,
+.caja-receipt-type select,
+.caja-tip-row input,
+.caja-action-modal input,
+.caja-action-modal select {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.8rem;
+}
+
+.caja-form-grid input:focus,
+.caja-form-grid select:focus,
+.caja-close-form input:focus,
+.caja-cash-received input:focus,
+.caja-receipt-type select:focus,
+.caja-tip-row input:focus,
+.caja-action-modal input:focus,
+.caja-action-modal select:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid rgba(242, 68, 5, 0.12);
+}
+
+.caja-note-field {
+  grid-column: 1 / -1;
+}
+
+.caja-payment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 0.82fr);
+  gap: 15px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid var(--color-border);
+}
+
+.caja-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.caja-method-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.caja-method-option.selected {
+  border-color: var(--color-primary);
+  background: var(--color-brand-soft);
+}
+
+.caja-cash-received {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.caja-cash-received p {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.caja-cash-received p strong {
+  color: var(--color-text);
+}
+
+.caja-receipt-type {
+  margin-top: 13px;
+}
+
+.caja-legal-note,
+.caja-inline-warning {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 0.69rem;
+  line-height: 1.45;
+}
+
+.caja-inline-warning {
+  color: var(--color-warning);
+}
+
+.caja-totals-panel {
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-muted);
+}
+
+.caja-totals-panel > div,
+.caja-tip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.76rem;
+}
+
+.caja-totals-panel > div strong {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.caja-totals-panel > div span small {
+  display: block;
+  font-size: 0.63rem;
+}
+
+.caja-tip-row {
+  cursor: default;
+}
+
+.caja-tip-row input {
+  width: 94px;
+  min-height: 33px;
+  padding: 5px 7px;
+  text-align: right;
+}
+
+.caja-totals-panel .caja-grand-total {
+  padding: 12px 0;
+  border-bottom: 0;
+  color: var(--color-dark);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.caja-grand-total strong {
+  color: var(--color-primary) !important;
+  font-size: 1.35rem;
+}
+
+.caja-charge-button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.caja-unpaid-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.caja-unpaid-actions .caja-button {
+  padding: 8px;
+  font-size: 0.72rem;
+}
+
+.caja-empty-state {
+  display: grid;
+  min-height: 180px;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed var(--color-border);
+  border-radius: 10px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.caja-empty-state h3,
+.caja-empty-state p {
+  margin: 0;
+}
+
+.caja-empty-state h3,
+.caja-empty-state strong {
+  color: var(--color-text);
+}
+
+.caja-empty-state p,
+.caja-empty-state span {
+  max-width: 380px;
+  font-size: 0.82rem;
+}
+
+.caja-empty-state.compact {
+  min-height: 110px;
+}
+
+.invoice-empty {
+  min-height: 390px;
+}
+
+.caja-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-primary);
+  font-size: 1.3rem !important;
+  font-weight: 800;
+}
+
+.caja-arqueo-page,
+.caja-receipts-page {
+  display: grid;
+  gap: 15px;
+}
+
+.caja-section-heading {
+  align-items: flex-start;
+  margin: 2px 0 1px;
+}
+
+.caja-section-heading h3 {
+  font-size: 1.35rem;
+}
+
+.caja-section-heading .caja-eyebrow {
+  margin-bottom: 2px;
+}
+
+.caja-arqueo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 10px;
+}
+
+.caja-arqueo-cards article {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.caja-arqueo-cards article span {
+  color: var(--color-muted);
+  font-size: 0.74rem;
+}
+
+.caja-arqueo-cards article strong {
+  color: var(--color-text);
+  font-size: 1.08rem;
+}
+
+.caja-arqueo-cards article.expected {
+  border-color: rgba(242, 68, 5, 0.35);
+  background: var(--color-brand-soft);
+}
+
+.caja-arqueo-cards article.expected strong {
+  color: var(--color-primary);
+}
+
+.caja-arqueo-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.caja-surface-card {
+  padding: 16px;
+}
+
+.caja-surface-card > p {
+  margin: 0 0 13px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.caja-close-form {
+  display: grid;
+  gap: 11px;
+}
+
+.caja-close-form .caja-button {
+  width: 100%;
+}
+
+.caja-difference {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+  font-size: 0.8rem;
+}
+
+.caja-difference strong {
+  white-space: nowrap;
+}
+
+.caja-difference.negative strong,
+.expense {
+  color: var(--color-danger) !important;
+}
+
+.caja-difference.positive strong,
+.income {
+  color: var(--color-success) !important;
+}
+
+.caja-activity-summary {
+  display: grid;
+  gap: 4px;
+}
+
+.caja-activity-summary div,
+.caja-close-history > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.79rem;
+}
+
+.caja-activity-summary div:last-child,
+.caja-close-history > div:last-child {
+  border-bottom: 0;
+}
+
+.caja-activity-summary span,
+.caja-close-history span {
+  color: var(--color-muted);
+}
+
+.caja-activity-summary strong,
+.caja-close-history strong {
+  white-space: nowrap;
+}
+
+.caja-movements-card .caja-panel-heading {
+  margin-bottom: 9px;
+}
+
+.caja-movements-card .caja-panel-heading h4 {
+  margin-bottom: 2px;
+}
+
+.caja-movements-card .caja-panel-heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+}
+
+.caja-movement-list {
+  display: grid;
+}
+
+.caja-movement-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.caja-movement-list article > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.caja-movement-list article > div strong {
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+}
+
+.caja-movement-list small {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.caja-movement-list article > strong {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.caja-close-history > div {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.caja-receipts-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.72fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.caja-receipt-list {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+}
+
+.caja-receipt-list h4 {
+  margin-bottom: 3px;
+}
+
+.caja-receipt-list-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.caja-receipt-list-item.selected {
+  border-color: var(--color-primary);
+  background: var(--color-brand-soft);
+}
+
+.caja-receipt-list-item > span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.caja-receipt-list-item strong {
+  overflow-wrap: anywhere;
+  font-size: 0.77rem;
+}
+
+.caja-receipt-list-item small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caja-receipt-list-end {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.caja-receipt-list-end .voided {
+  color: var(--color-danger);
+}
+
+.caja-receipt-detail {
+  min-width: 0;
+}
+
+.caja-receipt-toolbar {
+  margin-bottom: 8px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.caja-print-receipt {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px clamp(15px, 4vw, 36px);
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(41, 28, 17, 0.045);
+  color: #222;
+}
+
+.caja-receipt-brand {
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #bbb;
+  text-align: center;
+}
+
+.caja-receipt-brand p,
+.caja-receipt-brand h3 {
+  margin: 0;
+}
+
+.caja-receipt-brand p {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.caja-receipt-brand h3 {
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+}
+
+.caja-receipt-brand span {
+  color: #666;
+  font-size: 0.72rem;
+}
+
+.caja-receipt-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 13px 0;
+  font-size: 0.8rem;
+}
+
+.caja-receipt-title b {
+  color: var(--color-danger);
+}
+
+.caja-receipt-meta {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 12px;
+  color: #444;
+  font-size: 0.73rem;
+}
+
+.caja-receipt-lines {
+  border-top: 1px dashed #aaa;
+  border-bottom: 1px dashed #aaa;
+}
+
+.caja-receipt-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 80px;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.75rem;
+}
+
+.caja-receipt-line span:nth-child(2),
+.caja-receipt-line strong {
+  text-align: right;
+}
+
+.caja-receipt-line.heading {
+  font-weight: 750;
+}
+
+.caja-receipt-line:last-child {
+  border-bottom: 0;
+}
+
+.caja-receipt-totals {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.caja-receipt-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.75rem;
+}
+
+.caja-receipt-totals .total {
+  padding-top: 7px;
+  border-top: 1px solid #aaa;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.caja-receipt-note,
+.caja-receipt-disclaimer {
+  margin: 11px 0 0;
+  color: #555;
+  font-size: 0.7rem;
+}
+
+.caja-receipt-disclaimer {
+  padding-top: 10px;
+  border-top: 1px dashed #bbb;
+  text-align: center;
+}
+
+.caja-modal-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 18px;
+  background: rgba(13, 14, 14, 0.64);
+}
+
+.caja-action-modal {
+  position: relative;
+  display: grid;
+  width: min(100%, 450px);
+  gap: 12px;
+  padding: 25px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+}
+
+.caja-action-modal h3,
+.caja-action-modal p {
+  margin: 0;
+}
+
+.caja-action-modal h3 {
+  color: var(--color-dark);
+}
+
+.caja-action-modal > p:not(.caja-eyebrow) {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.caja-action-modal .caja-sale-total {
+  display: grid;
+  gap: 4px;
+  color: var(--color-dark);
+  font-weight: 750;
+}
+
+.caja-action-modal .caja-sale-total small {
+  color: #a83216;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.caja-action-modal .caja-button {
+  margin-top: 5px;
+}
+
+.caja-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 33px;
+  height: 33px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+
+@media (max-width: 1050px) {
+  .caja-page-header {
+    flex-direction: column;
+  }
+
+  .caja-header-controls {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .caja-quick-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 820px) {
+  .caja-split-layout,
+  .caja-receipts-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-payment-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-arqueo-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-receipt-list {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .caja-page-header {
+    gap: 12px;
+  }
+
+  .caja-header-controls,
+  .caja-quick-actions {
+    width: 100%;
+  }
+
+  .caja-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caja-quick-actions .caja-button {
+    padding: 8px 9px;
+    font-size: 0.72rem;
+  }
+
+  .caja-quick-actions .caja-button-primary {
+    grid-column: 1 / -1;
+  }
+
+  .caja-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caja-stat-card {
+    padding: 11px;
+  }
+
+  .caja-stat-card strong {
+    font-size: 1rem;
+  }
+
+  .caja-orders-panel,
+  .caja-invoice-panel {
+    padding: 12px;
+  }
+
+  .caja-invoice-heading {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .caja-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-note-field {
+    grid-column: auto;
+  }
+
+  .caja-invoice-table-head,
+  .caja-invoice-item {
+    grid-template-columns: minmax(0, 1.35fr) 0.35fr 0.55fr 0.62fr;
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 0.68rem;
+  }
+
+  .caja-invoice-item small {
+    font-size: 0.62rem;
+  }
+
+  .caja-unpaid-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .caja-section-heading .caja-button {
+    width: 100%;
+  }
+
+  .caja-arqueo-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caja-arqueo-cards article {
+    padding: 11px;
+  }
+
+  .caja-arqueo-cards article strong {
+    font-size: 0.95rem;
+  }
+
+  .caja-receipt-toolbar {
+    align-items: flex-start;
+  }
+
+  .caja-receipt-title {
+    flex-wrap: wrap;
+  }
+
+  .caja-print-receipt {
+    padding: 18px 13px;
+  }
+
+  .caja-action-modal {
+    padding: 23px 17px 17px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .caja-print-receipt,
+  .caja-print-receipt * {
+    visibility: visible !important;
+  }
+
+  .caja-print-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+.caja-ledger-page {
+  display: grid;
+  gap: 14px;
+}
+
+.caja-ledger-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.caja-ledger-filters label {
+  display: grid;
+  min-width: 155px;
+  gap: 5px;
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.caja-ledger-filters input {
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.caja-ledger-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.caja-ledger-summary article {
+  display: grid;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-secondary);
+  border-radius: 9px;
+  background: var(--color-surface);
+}
+
+.caja-ledger-summary span {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.caja-ledger-summary strong {
+  color: var(--color-dark-red);
+  font-size: 1.12rem;
+}
+
+.caja-ledger-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+}
+
+.caja-ledger-card .caja-panel-heading {
+  margin-bottom: 12px;
+}
+
+.caja-ledger-card .caja-panel-heading h4 {
+  margin: 0;
+  color: var(--color-dark-red);
+  font-size: 1rem;
+}
+
+.caja-ledger-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.caja-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  text-align: left;
+}
+
+.caja-ledger-table th,
+.caja-ledger-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.caja-ledger-table th {
+  background: var(--color-surface-muted);
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.caja-ledger-table td {
+  color: var(--color-text);
+}
+
+.caja-ledger-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.caja-ledger-table tr.is-voided td {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.caja-ledger-action {
+  padding: 6px 9px;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: var(--color-brand-soft);
+  color: var(--color-dark-red);
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.caja-ledger-action:hover {
+  background: #ffe1cc;
+}
+
+.caja-ledger-credit-list {
+  display: grid;
+  gap: 7px;
+}
+
+.caja-ledger-credit-list article {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-surface-muted);
+  font-size: 0.78rem;
+}
+
+.caja-ledger-credit-list strong {
+  color: var(--color-success);
+  white-space: nowrap;
+}
+
+.caja-ledger-disclaimer {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 820px) {
+  .caja-ledger-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .caja-ledger-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja-ledger-card {
+    padding: 12px;
+  }
+}

@@ -1,27 +1,64 @@
-/* src/index.css o estilos globales */
 :root {
-  --color-primary: #F24405;      /* Naranja Fuego (Acentos, botones principales, activos) */
-  --color-secondary: #A66C24;    /* Tono Bronce / Madera (Badges, detalles secundarios) */
-  --color-dark-red: #590E07;     /* Rojo Vino / Oscuro (Cabeceras, modo oscuro, elementos fuertes) */
-  --color-bg-light: #F2F2F2;     /* Fondo general claro de la app */
-  --color-dark: #0D0D0D;         /* Negro Carbón (Sidebar, textos principales, modo oscuro) */
+  --color-primary: #f24405;
+  --color-primary-hover: #d83a00;
+  --color-secondary: #a66c24;
+  --color-dark-red: #590e07;
+  --color-dark: #0d0e0e;
+  --color-bg-light: #f5f2ed;
+  --color-surface: #fffdfa;
+  --color-surface-muted: #f8f4ee;
+  --color-text: #27221e;
+  --color-muted: #71665e;
+  --color-border: #e7ded3;
+  --color-brand-soft: #fff0e6;
+  --color-brand-soft-2: #f4eadd;
+  --color-focus: #ffc078;
+  --color-success: #34774d;
+  --color-warning: #9c6418;
+  --color-danger: #a63724;
 }
 
-/* Aplicación general de fondo y textos base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-bg-light);
-  color: var(--color-dark);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--color-text);
+  font-family: Inter, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
   padding: 0;
+  min-width: 320px;
+  line-height: 1.5;
 }
 
-/* Actualización rápida para los elementos activos del Sidebar con el nuevo Naranja Fuego */
-.sidebar-link.active {
-  background-color: var(--color-primary) !important;
-  color: #ffffff !important;
+#root {
+  min-height: 100vh;
 }
 
-.logo-icon-wrapper {
-  background-color: var(--color-primary) !important;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
