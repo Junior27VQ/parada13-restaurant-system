@@ -16,6 +16,7 @@ import HistorialComandasPage from './pages/HistorialComandasPage';
 import DashboardPage from './pages/DashboardPage';
 import ConfiguracionPage from './pages/ConfiguracionPage';
 import InventarioComprasPage from './pages/InventarioComprasPage';
+import RentabilidadPage from './pages/RentabilidadPage';
 import Layout from './components/Layout';
 import ReporteCajaPage from './components/ReporteCajaPage';
 
@@ -92,6 +93,15 @@ function MainApp() {
             element={
               <RutaProtegida rolesPermitidos={['admin', 'providers']}>
                 <InventarioComprasPage />
+              </RutaProtegida>
+            }
+          />
+
+          <Route
+            path="/rentabilidad"
+            element={
+              <RutaProtegida rolesPermitidos={['admin', 'dueño']}>
+                <RentabilidadPage />
               </RutaProtegida>
             }
           />

@@ -308,6 +308,9 @@ export default function InventarioComprasPage() {
         stockAnterior: Number(actual.stockActual) || 0,
         stockNuevo: actualizado.stockActual,
         costoUnitario: actualizado.costoUnitario,
+        costoTotalCompra: ajuste.motivo === 'compra'
+          ? Number((cantidadIngresada * (esCompraReventa ? costoEmpaque : costoIngresado)).toFixed(2))
+          : null,
         costoEmpaque: esCompraReventa ? costoEmpaque : null,
         proveedorId: ajuste.proveedorId.trim(),
         registradoEn: momento,

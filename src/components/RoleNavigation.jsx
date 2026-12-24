@@ -48,8 +48,8 @@ const enlaces = [
     id: 'rentabilidad',
     texto: 'Rentabilidad',
     icono: '$',
+    ruta: '/rentabilidad',
     roles: ['admin', 'dueño'],
-    proximo: true
   },
   {
     id: 'historial',
